@@ -24,7 +24,9 @@ function fallbackTour(graph: RepoGraphData): TourStep[] {
   ];
   const used = new Set<string>();
   return candidates.map((candidate, index) => {
-    const node = (candidate.id && graph.nodes.find((item) => item.id === candidate.id && !used.has(item.id)))
+    const node = (typeof candidate.id === "string" && candidate.id.length > 0
+      ? graph.nodes.find((item) => item.id === candidate.id && !used.has(item.id))
+      : undefined)
       ?? sorted.find((item) => !used.has(item.id))
       ?? sorted[0];
     if (node) used.add(node.id);
