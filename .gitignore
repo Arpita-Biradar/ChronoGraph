@@ -1,0 +1,14 @@
+# Environment and secrets
+.env
+.env.*
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+.vite/
+
+# Python artifacts and virtual environments
+__pycache__/
+*.pyc
+venv/
+.venv/

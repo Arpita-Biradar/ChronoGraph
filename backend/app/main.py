@@ -1,0 +1,191 @@
+"""FastAPI entry point for Codebase Time-Machine."""
+
+from __future__ import annotations
+
+import shutil
+import inspect
+import json
+import gc
+import os
+import stat
+import tempfile
+import time
+from pathlib import Path
+from urllib.parse import urlparse
+from typing import Any
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from dotenv import load_dotenv
+
+from .ast_parser import ASTParser
+from .git_miner import GitMiner
+from .graph_builder import GraphBuilder
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
+
+from .ai_copilot import AICopilot
+
+
+def _restore_write_permission(function, path: str, error) -> None:
+    """Make read-only entries writable and retry transient Windows file locks."""
+    for attempt in range(6):
+        try:
+            os.chmod(path, stat.S_IREAD | stat.S_IWRITE | stat.S_IEXEC)
+        except FileNotFoundError:
+            return
+        try:
+            function(path)
+            return
+        except OSError:
+            if attempt == 5:
+                raise
+            time.sleep(0.25)
+
+
+def _remove_temp_directory(path: str) -> None:
+    """Remove a checkout, retrying read-only files (notably Windows .git files)."""
+    # GitPython's object database may hold temporary pack/index references until GC.
+    gc.collect()
+    if "onexc" in inspect.signature(shutil.rmtree).parameters:
+        shutil.rmtree(path, onexc=_restore_write_permission)
+    else:
+        def legacy_handler(function, failed_path, _exc_info):
+            _restore_write_permission(function, failed_path, _exc_info)
+
+        shutil.rmtree(path, onerror=legacy_handler)
+
+
+app = FastAPI(title="Codebase Time-Machine")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+CACHE_DIR = Path(__file__).resolve().parents[1] / "cached_repos"
+DEMO_REPOSITORIES = [
+    {
+        "name": "sindresorhus/ky",
+        "repo_url": "https://github.com/sindresorhus/ky",
+        "description": "Tiny & elegant HTTP client for browsers & Node",
+        "cache_file": "ky.json",
+    },
+    {
+        "name": "pallets/click",
+        "repo_url": "https://github.com/pallets/click",
+        "description": "Composable command line interface toolkit",
+        "cache_file": "click.json",
+    },
+    {
+        "name": "pallets/flask",
+        "repo_url": "https://github.com/pallets/flask",
+        "description": "A lightweight WSGI web application framework",
+        "cache_file": "flask.json",
+    },
+]
+
+
+class AnalyzeRequest(BaseModel):
+    repo_url: str
+
+
+class ExplainNodeRequest(BaseModel):
+    node: dict[str, Any]
+    neighbors: list[dict[str, Any]]
+
+
+class SimulateChangeRequest(BaseModel):
+    target_node: dict[str, Any]
+    proposed_change: str
+    downstream_nodes: list[dict[str, Any]]
+
+
+class GenerateTourRequest(BaseModel):
+    graph_data: dict[str, Any]
+
+
+ai_copilot = AICopilot()
+
+
+def _cached_demo_path(repo_url: str) -> Path | None:
+    candidate = repo_url.strip().lower()
+    if candidate.startswith("git@github.com:"):
+        candidate = "https://github.com/" + candidate.split(":", 1)[1]
+    parsed = urlparse(candidate)
+    host = parsed.netloc.lower()
+    path = parsed.path.rstrip("/").removesuffix(".git")
+    canonical = f"{host}{path}".lower()
+    for demo in DEMO_REPOSITORIES:
+        demo_url = urlparse(demo["repo_url"])
+        if canonical == f"{demo_url.netloc.lower()}{demo_url.path}".lower():
+            cache_path = CACHE_DIR / demo["cache_file"]
+            if cache_path.is_file():
+                return cache_path
+    return None
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.post("/api/explain-node")
+def explain_node(request: ExplainNodeRequest) -> dict[str, Any]:
+    return ai_copilot.explain_node(request.node, request.neighbors)
+
+
+@app.post("/api/simulate-change")
+def simulate_change(request: SimulateChangeRequest) -> dict[str, Any]:
+    return ai_copilot.simulate_change(
+        request.target_node,
+        request.proposed_change,
+        request.downstream_nodes,
+    )
+
+
+@app.post("/api/generate-tour")
+def generate_tour(request: GenerateTourRequest) -> dict[str, Any]:
+    return ai_copilot.generate_tour(request.graph_data)
+
+
+@app.get("/api/demos")
+def demos() -> list[dict[str, str]]:
+    return [
+        {key: value for key, value in demo.items() if key != "cache_file"}
+        for demo in DEMO_REPOSITORIES
+        if (CACHE_DIR / demo["cache_file"]).is_file()
+    ]
+
+
+@app.post("/api/analyze")
+def analyze(request: AnalyzeRequest) -> dict:
+    """Clone and analyze a repository, always removing its temporary checkout."""
+    cached_path = _cached_demo_path(request.repo_url)
+    if cached_path is not None:
+        try:
+            with cached_path.open("r", encoding="utf-8") as cache_file:
+                cached_graph = json.load(cache_file)
+            if isinstance(cached_graph, dict):
+                return cached_graph
+        except (OSError, json.JSONDecodeError):
+            # Regenerate from the requested source if a cache file is damaged.
+            pass
+
+    temp_dir = tempfile.mkdtemp(prefix="codebase-time-machine-")
+    repo_dir = str(Path(temp_dir) / "repository")
+    try:
+        repo_path = GitMiner.clone_repo(request.repo_url, repo_dir)
+        git_data = GitMiner.analyze_history(repo_path)
+        tracked_files = list(git_data.get("files", {}).keys())
+        ast_data = ASTParser().parse_repository(repo_path, tracked_files)
+        return GraphBuilder.build(git_data, ast_data, repo_path)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Repository analysis failed: {exc}") from exc
+    finally:
+        _remove_temp_directory(temp_dir)
