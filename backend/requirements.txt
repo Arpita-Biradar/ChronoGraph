@@ -9,3 +9,5 @@ networkx
 pydantic
 openai
 python-dotenv
+httpx
+PyJWT

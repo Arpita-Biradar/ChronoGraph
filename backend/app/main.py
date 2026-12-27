@@ -22,6 +22,7 @@ from dotenv import load_dotenv
 from .ast_parser import ASTParser
 from .git_miner import GitMiner
 from .graph_builder import GraphBuilder
+from .pr_summary.webhook_router import router as pr_summary_router
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
@@ -58,6 +59,7 @@ def _remove_temp_directory(path: str) -> None:
 
 
 app = FastAPI(title="Codebase Time-Machine")
+app.include_router(pr_summary_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
