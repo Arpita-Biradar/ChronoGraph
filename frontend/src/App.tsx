@@ -23,6 +23,7 @@ import InspectorDrawer from "./components/InspectorDrawer";
 import TimeMachineBar from "./components/TimeMachineBar";
 import TopBar from "./components/TopBar";
 import GuidedTourOverlay from "./components/GuidedTourOverlay";
+import RepoViews, { ViewSwitcher, type RepoView } from "./components/RepoViews";
 import { getLayoutedElements } from "./utils/elkLayout";
 import type { AskRepoResponse, DemoRepo, GraphEdge, GraphNode, RepoGraphData, TimelineSnapshot, TourStep } from "./types/graph";
 import "@xyflow/react/dist/style.css";
@@ -54,6 +55,7 @@ function Workspace() {
   const askController = useRef<AbortController | null>(null);
   const [layoutVersion, setLayoutVersion] = useState(0);
   const [showTemporal, setShowTemporal] = useState(false);
+  const [view, setView] = useState<RepoView>("graph");
   const [healthReportOpen, setHealthReportOpen] = useState(false);
   const [guidedTourOpen, setGuidedTourOpen] = useState(false);
   const [guidedTourStep, setGuidedTourStep] = useState<TourStep | null>(null);
@@ -82,6 +84,7 @@ function Workspace() {
     setError("");
     setPlaying(false);
     setFocusMode(null);
+    setView("graph");
     setAskOpen(false);
     askController.current?.abort();
     askController.current = null;
@@ -307,7 +310,9 @@ function Workspace() {
         }} />
 
         <div className="canvas-wrap">
-          {graph && (
+          {graph && <ViewSwitcher view={view} onChange={setView} />}
+          <div className="canvas-stage">
+          {graph && view === "graph" && (
             <div className="canvas-meta">
               <span><Boxes size={14} /> {graph.summary_stats.file_count} FILES</span>
               <i />
@@ -364,6 +369,7 @@ function Workspace() {
             </div>
           )}
 
+          <div className={`graph-layer${view !== "graph" ? " graph-layer--hidden" : ""}`} inert={view !== "graph"} aria-hidden={view !== "graph"}>
           <Canvas
             nodes={visibleNodes}
             edges={visibleEdges}
@@ -377,6 +383,14 @@ function Workspace() {
               setFocusMode(id ? "selection" : null);
             }}
           />
+          </div>
+          {graph && view !== "graph" && <RepoViews
+            view={view}
+            nodes={graph.nodes.filter((node) => visibleIds.has(node.id))}
+            edges={graph.edges}
+            selectedId={selectedId}
+            onSelect={(id) => { setSelectedId(id); setFocusMode("selection"); }}
+          />}
 
           {loading && (
             <div className="canvas-overlay">
@@ -399,6 +413,7 @@ function Workspace() {
             <div className="canvas-empty-snapshot">No tracked files existed at this snapshot.</div>
           )}
           {graph && healthReportOpen && <div className="health-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setHealthReportOpen(false); }}><section className="health-modal" role="dialog" aria-modal="true" aria-labelledby="health-modal-title"><header><div><span>REPOSITORY HEALTH</span><h2 id="health-modal-title">Architecture report</h2></div><button type="button" aria-label="Close report" onClick={() => setHealthReportOpen(false)}><X size={17} /></button></header><div className="health-modal__score"><strong>{graph.summary_stats.health_score ?? "—"}<small>/100</small></strong><span>Repository health score</span></div><section><h3>Circular dependencies <small>{graph.summary_stats.circular_dependencies?.length ?? 0}</small></h3>{graph.summary_stats.circular_dependencies?.length ? <ul>{graph.summary_stats.circular_dependencies.map((cycle, index) => <li key={`${index}-${cycle.join("-")}`}>{cycle.join(" → ")} → {cycle[0]}</li>)}</ul> : <p>No circular dependencies detected.</p>}</section><section><h3>Bus-factor warnings <small>{graph.summary_stats.bus_factor_files?.length ?? 0}</small></h3>{graph.summary_stats.bus_factor_files?.length ? <ul>{graph.summary_stats.bus_factor_files.map((file) => <li key={file}><strong>{file}</strong><span>Single-author contribution concentration</span></li>)}</ul> : <p>No single-author warnings detected.</p>}</section><button className="health-modal__download" type="button" onClick={downloadArchitectureReport}><Download size={15} />Download ARCHITECTURE.md</button></section></div>}
+          </div>
         </div>
 
         <TimeMachineBar

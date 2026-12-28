@@ -1,0 +1,101 @@
+.canvas-wrap { display: flex; flex-direction: column; }
+.canvas-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.graph-layer { position: absolute; inset: 0; }
+.graph-layer--hidden { visibility: hidden; pointer-events: none; }
+
+.view-switcher {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #0c1423;
+}
+.view-switcher__buttons { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: #080f1c; }
+.view-switcher button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.view-switcher button:hover { color: #e2e8f0; background: #142237; }
+.view-switcher button[aria-pressed="true"] { border-color: #1d6476; color: #a5f3fc; background: #123343; }
+.view-switcher__description { color: #8291a7; font-size: 11px; }
+.view-switcher button:focus-visible, .repo-view button:focus-visible, .file-tree summary:focus-visible { outline: 2px solid #67e8f9; outline-offset: 1px; }
+
+.repo-view { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; overflow: auto; padding: 62px 20px 20px; }
+.repo-view__empty { color: #94a3b8; font-size: 13px; }
+.repo-view__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #94a3b8; font-size: 11px; }
+.repo-view__legend > span:first-child { margin-right: 8px; color: #cbd5e1; font-weight: 650; }
+.repo-view__gradient { width: 70px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, hsl(190 56% 24%), hsl(20 56% 31%)); }
+.treemap { flex: 1; min-height: 260px; }
+.treemap__branch { display: flex; gap: 2px; width: 100%; height: 100%; }
+.treemap__branch--column { flex-direction: column; }
+.treemap__branch > div { min-width: 0; min-height: 0; overflow: hidden; }
+.treemap__tile {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  padding: 5px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 3px;
+  background: var(--tile-color);
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+}
+.treemap__tile strong, .treemap__tile small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.treemap__tile strong { font-size: 11px; }
+.treemap__tile small { color: #cbd5e1; font-size: 9px; }
+.treemap__tile:hover, .treemap__tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #a5f3fc; }
+
+.matrix-scroll { flex: 1; min-height: 0; overflow: auto; }
+.coupling-matrix { border-collapse: separate; border-spacing: 2px; font-size: 10px; }
+.coupling-matrix th { color: #a9b8ca; font-weight: 550; }
+.coupling-matrix th:first-child { position: sticky; left: 0; z-index: 2; max-width: 190px; background: #0c1423; text-align: left; }
+.coupling-matrix th button { cursor: pointer; }
+.coupling-matrix thead th:not(:first-child) { height: 115px; vertical-align: bottom; }
+.coupling-matrix thead th:not(:first-child) button { max-height: 110px; writing-mode: vertical-rl; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.coupling-matrix th button[aria-pressed="true"] { color: #67e8f9; }
+.matrix-cell, .matrix-key { background: #182438; border-radius: 3px; }
+.matrix-cell { width: 22px; min-width: 22px; height: 22px; padding: 0; }
+.matrix-cell button { display: block; width: 100%; height: 22px; cursor: pointer; }
+.matrix-key { width: 11px; height: 11px; }
+.matrix-cell--import, .matrix-key--import { background: #16839b; }
+.matrix-cell--temporal, .matrix-key--temporal { background: #7055aa; }
+.matrix-cell--both, .matrix-key--both { background: #b275b8; }
+.matrix-cell button:hover { box-shadow: inset 0 0 0 2px #e2e8f0; }
+
+.file-tree { max-width: 680px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #0c1423; }
+.file-tree__branch .file-tree__branch { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line); }
+.file-tree summary, .file-tree button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 5px 8px; border-radius: 5px; color: #b8c6d8; font-size: 12px; text-align: left; cursor: pointer; }
+.file-tree summary { list-style: none; font-weight: 650; }
+.file-tree summary::-webkit-details-marker { display: none; }
+.file-tree summary svg { color: #65c8d8; flex-shrink: 0; }
+.file-tree details[open] > summary .file-tree__chevron { transform: rotate(90deg); }
+.file-tree button svg { color: #8291a7; flex-shrink: 0; }
+.file-tree button small { margin-left: auto; color: #718096; white-space: nowrap; }
+.file-tree button:hover, .file-tree button[aria-pressed="true"], .file-tree summary:hover { background: #142b3b; color: #a5f3fc; }
+
+@media (max-width: 680px) {
+  .view-switcher { padding-inline: 6px; }
+  .view-switcher button { padding: 6px; font-size: 11px; }
+  .view-switcher__description { display: none; }
+  .repo-view { padding-inline: 10px; }
+}
