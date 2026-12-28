@@ -6,6 +6,8 @@ tree-sitter-python
 tree-sitter-javascript
 tree-sitter-typescript
 networkx
+faiss-cpu
+sentence-transformers
 pydantic
 openai
 python-dotenv

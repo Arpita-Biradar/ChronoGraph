@@ -1,4 +1,6 @@
 import type {
+  AskRepoRequest,
+  AskRepoResponse,
   DemoRepo,
   GraphNode,
   NodeExplanation,
@@ -44,6 +46,14 @@ export function analyzeRepo(repoUrl: string): Promise<RepoGraphData> {
   return requestJson<RepoGraphData>("/api/analyze", {
     method: "POST",
     body: JSON.stringify({ repo_url: repoUrl }),
+  });
+}
+
+export function askRepo(payload: AskRepoRequest, signal?: AbortSignal): Promise<AskRepoResponse> {
+  return requestJson<AskRepoResponse>("/api/ask-repo", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
   });
 }
 

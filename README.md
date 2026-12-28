@@ -22,6 +22,20 @@ The Render free tier sleeps after inactivity, so the first load may take about 3
 - **Five-step Guided Tour:** Walk through notable hotspots, dependency reach, cycles, and ownership warnings.
 - **Health Score modal:** Review health score, circular dependencies, and bus-factor warnings, then download an `ARCHITECTURE.md` report.
 
+## GraphRAG Q&A & Evaluation Benchmark
+
+ChronoGraph v2 extends the static AST + Git dependency graph (`Tree-sitter` + `NetworkX`) into a **GraphRAG Codebase Q&A engine** (`POST /api/ask-repo`) backed by an automated 18-question evaluation suite (`backend/eval/run_eval.py`) across `ky`, `flask`, and `click`.
+
+| Method | Recall@5 | Hit@5 | Groundedness | Avg Latency |
+|---|---:|---:|---:|---:|
+| Baseline (Vector/Keyword only) | 77.8% | 94.4% | 100% | 48.78 ms |
+| GraphRAG (Naive 1-hop expansion) | 75.0% | 88.9% | 100% | 34.08 ms |
+| **GraphRAG (Reranked Hybrid)** | **86.1%** | **100%** | **100%** | **29.62 ms** |
+
+### Key Ablation Finding
+- **Initial Regression:** Naive 1-hop expansion initially dropped Recall@5 (`77.8%` → `75.0%`), and an uncalibrated `+0.25` graph boost + `hub_penalty` dropped it to `58.3%` by displacing core hub files (e.g., `source/core/Ky.ts`, `src/flask/cli.py`, `src/click/testing.py`).
+- **Fix:** Removing `hub_penalty`, normalizing candidate similarity scores, locking the top semantic seed node, and applying a light `+0.08` 1-hop tie-breaker boost raised **Recall@5 to 86.1%** and **Hit@5 to 100%** while maintaining **100% citation groundedness** (zero hallucinated file paths).
+
 ## Tech Stack
 
 | Area | Technologies |

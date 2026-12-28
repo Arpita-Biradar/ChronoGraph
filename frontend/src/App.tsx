@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -15,8 +15,8 @@ import {
   type OnEdgesChange,
   type OnNodesChange,
 } from "@xyflow/react";
-import { AlertCircle, Boxes, Download, GitCommitHorizontal, LoaderCircle, MousePointer2, X } from "lucide-react";
-import { analyzeRepo, fetchDemos } from "./api/client";
+import { AlertCircle, Boxes, Download, FileCode2, GitCommitHorizontal, LoaderCircle, MessageSquareText, MousePointer2, Send, X } from "lucide-react";
+import { analyzeRepo, askRepo, fetchDemos } from "./api/client";
 import FileNode, { type FileNodeData } from "./components/FileNode";
 import HotspotSidebar from "./components/HotspotSidebar";
 import InspectorDrawer from "./components/InspectorDrawer";
@@ -24,7 +24,7 @@ import TimeMachineBar from "./components/TimeMachineBar";
 import TopBar from "./components/TopBar";
 import GuidedTourOverlay from "./components/GuidedTourOverlay";
 import { getLayoutedElements } from "./utils/elkLayout";
-import type { DemoRepo, GraphEdge, GraphNode, RepoGraphData, TimelineSnapshot, TourStep } from "./types/graph";
+import type { AskRepoResponse, DemoRepo, GraphEdge, GraphNode, RepoGraphData, TimelineSnapshot, TourStep } from "./types/graph";
 import "@xyflow/react/dist/style.css";
 import "./App.css";
 
@@ -33,6 +33,7 @@ const nodeTypes = { file: FileNode };
 function Workspace() {
   const [demos, setDemos] = useState<DemoRepo[]>([]);
   const [repoUrl, setRepoUrl] = useState("");
+  const [loadedRepoUrl, setLoadedRepoUrl] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -43,7 +44,14 @@ function Workspace() {
   const [timelineIndex, setTimelineIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [focusMode, setFocusMode] = useState<"search" | "selection" | null>(null);
+  const [focusMode, setFocusMode] = useState<"search" | "selection" | "citations" | null>(null);
+  const [askOpen, setAskOpen] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [askResult, setAskResult] = useState<AskRepoResponse | null>(null);
+  const [askError, setAskError] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [focusedCitations, setFocusedCitations] = useState<string[]>([]);
+  const askController = useRef<AbortController | null>(null);
   const [layoutVersion, setLayoutVersion] = useState(0);
   const [showTemporal, setShowTemporal] = useState(false);
   const [healthReportOpen, setHealthReportOpen] = useState(false);
@@ -51,6 +59,8 @@ function Workspace() {
   const [guidedTourStep, setGuidedTourStep] = useState<TourStep | null>(null);
   const initialLoadStarted = useRef(false);
   const flow = useReactFlow();
+
+  useEffect(() => () => { askController.current?.abort(); }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -71,6 +81,15 @@ function Workspace() {
     setGuidedTourStep(null);
     setError("");
     setPlaying(false);
+    setFocusMode(null);
+    setAskOpen(false);
+    askController.current?.abort();
+    askController.current = null;
+    setAsking(false);
+    setAskResult(null);
+    setAskError("");
+    setQuestion("");
+    setFocusedCitations([]);
     try {
       const result = await analyzeRepo(url);
       const flowNodes: Node<FileNodeData>[] = result.nodes.map((node: GraphNode) => ({
@@ -98,6 +117,7 @@ function Workspace() {
       });
       const layout = await getLayoutedElements(flowNodes, flowEdges, "RIGHT");
       setGraph(result);
+      setLoadedRepoUrl(url);
       setNodes(layout.nodes);
       setEdges(layout.edges);
       setLayoutVersion((version) => version + 1);
@@ -111,6 +131,44 @@ function Workspace() {
       setLoading(false);
     }
   }, [repoUrl]);
+
+  async function submitQuestion(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = question.trim();
+    if (!graph || !text || asking || loading) return;
+    const controller = new AbortController();
+    askController.current = controller;
+    setAsking(true);
+    setAskError("");
+    setAskResult(null);
+    try {
+      const canonical = (url: string) => url.trim().toLowerCase().replace(/\/$/, "").replace(/\.git$/, "");
+      const demo = demos.find((item) => canonical(item.repo_url) === canonical(loadedRepoUrl));
+      const payload = demo
+        ? { question: text, repo_url: demo.repo_url }
+        : { question: text, graph_data: { nodes: graph.nodes, edges: graph.edges } };
+      const result = await askRepo(payload, controller.signal);
+      if (controller.signal.aborted) return;
+      setAskResult(result);
+      const available = new Set(graph.nodes.map((node) => node.id));
+      const cited = [...new Set(result.cited_nodes)].filter((id) => available.has(id));
+      if (cited.length) {
+        setPlaying(false);
+        setGuidedTourOpen(false);
+        setGuidedTourStep(null);
+        setSelectedId(null);
+        setFocusedCitations(cited);
+        setFocusMode("citations");
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) setAskError(error instanceof Error ? error.message : "Could not answer the question.");
+    } finally {
+      if (askController.current === controller) {
+        askController.current = null;
+        setAsking(false);
+      }
+    }
+  }
 
   useEffect(() => {
     if (initialLoadStarted.current) return;
@@ -170,7 +228,7 @@ function Workspace() {
   }, [snapshots, timelineIndex]);
 
   const visibleNodes = useMemo(() => nodes
-    .filter((node) => guidedTourStep || timelineVisibleIds === null || timelineVisibleIds.has(node.id))
+    .filter((node) => guidedTourStep || focusMode === "citations" || timelineVisibleIds === null || timelineVisibleIds.has(node.id))
     .map((node) => {
       const isSelected = node.id === selectedId;
       const isInBlast = blastRadius.has(node.id);
@@ -180,12 +238,13 @@ function Workspace() {
         else if (tourBlastRadius.has(node.id)) focusState = "blast";
         else focusState = "dim";
       } else if (isSelected) focusState = "selected";
+      else if (focusMode === "citations") focusState = focusedCitations.includes(node.id) ? "match" : "dim";
       else if (selectedId && isInBlast) focusState = "blast";
       else if (focusMode === "search" && matchingIds.has(node.id)) focusState = "match";
       else if (focusMode === "selection" && selectedId) focusState = "dim";
       else if (focusMode === "search" && normalizedSearch) focusState = "dim";
       return { ...node, data: { ...node.data, focusState } };
-    }), [nodes, timelineVisibleIds, selectedId, blastRadius, focusMode, matchingIds, normalizedSearch, guidedTourStep, tourBlastRadius]);
+    }), [nodes, timelineVisibleIds, selectedId, blastRadius, focusMode, matchingIds, normalizedSearch, guidedTourStep, tourBlastRadius, focusedCitations]);
 
   const visibleIds = useMemo(() => new Set(visibleNodes.map((node) => node.id)), [visibleNodes]);
   const visibleEdges = useMemo(
@@ -214,6 +273,14 @@ function Workspace() {
     const activeNode = nodes.find((node) => node.id === guidedTourStep.node_id);
     if (activeNode) void flow.fitView({ nodes: [{ id: guidedTourStep.node_id }], duration: 800, padding: 0.45 });
   }, [guidedTourStep, nodes, flow]);
+
+  useEffect(() => {
+    if (focusMode !== "citations" || !focusedCitations.length) return;
+    const frame = requestAnimationFrame(() => {
+      void flow.fitView({ nodes: focusedCitations.map((id) => ({ id })), duration: 800, padding: 0.35 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusMode, focusedCitations, flow]);
 
   return (
     <div className="app-shell">
@@ -247,6 +314,53 @@ function Workspace() {
               <span><GitCommitHorizontal size={14} /> {graph.summary_stats.snapshot_count} SNAPSHOTS</span>
               <button className="health-pill" type="button" onClick={() => setHealthReportOpen(true)}>Health: {graph.summary_stats.health_score ?? "—"}/100</button>
               <span className="canvas-meta__repo">{repoUrl.replace(/^https?:\/\//, "")}</span>
+            </div>
+          )}
+
+          {graph && (
+            <div className="ask-repo">
+              <button className="ask-repo__toggle" type="button" aria-expanded={askOpen} aria-controls="ask-repo-panel" onClick={() => setAskOpen(!askOpen)}>
+                <MessageSquareText size={15} /> Ask Repo
+              </button>
+              {askOpen && (
+                <section id="ask-repo-panel" className="ask-repo__panel flex max-h-[calc(100%-24px)] flex-col overflow-hidden" aria-label="Ask Repo" onKeyDown={(event) => { if (event.key === "Escape") setAskOpen(false); }}>
+                  <header className="ask-repo__header shrink-0">
+                    <div><span>REPOSITORY Q&A</span><h2>Ask Repo</h2></div>
+                    <button type="button" aria-label="Close Ask Repo" onClick={() => setAskOpen(false)}><X size={16} /></button>
+                  </header>
+                  <div className="ask-repo__body min-h-0 flex-1 overflow-y-auto pb-4">
+                  <form className="ask-repo__form" onSubmit={submitQuestion}>
+                    <label htmlFor="ask-repo-question">Question about this repository</label>
+                    <textarea id="ask-repo-question" autoFocus rows={3} value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Where is retry timing calculated?" />
+                    <button type="submit" disabled={!question.trim() || asking || loading}>
+                      {asking ? <LoaderCircle className="spin" size={14} /> : <Send size={14} />} {asking ? "Searching…" : "Ask question"}
+                    </button>
+                  </form>
+                  <div className="ask-repo__response" aria-live="polite">
+                    {askError && <p className="ask-repo__error" role="alert">{askError}</p>}
+                    {askResult && <>
+                      <h3>Answer</h3>
+                      <p className="ask-repo__answer">{askResult.answer}</p>
+                      {askResult.cited_nodes.length > 0 && <>
+                        <h3>Referenced files</h3>
+                        <div className="ask-repo__chips">
+                          {[...new Set(askResult.cited_nodes)].map((id) => (
+                            <button key={id} type="button" disabled={!graph.nodes.some((node) => node.id === id)} title={id} onClick={() => {
+                              setPlaying(false);
+                              setGuidedTourOpen(false);
+                              setGuidedTourStep(null);
+                              setSelectedId(null);
+                              setFocusedCitations([id]);
+                              setFocusMode("citations");
+                            }}><FileCode2 size={13} />{id}</button>
+                          ))}
+                        </div>
+                      </>}
+                    </>}
+                  </div>
+                  </div>
+                </section>
+              )}
             </div>
           )}
 

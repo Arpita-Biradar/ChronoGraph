@@ -195,6 +195,31 @@
 .canvas-empty-snapshot { position: absolute; top: 50%; left: 50%; color: #74839a; font-size: 12px; transform: translate(-50%,-50%); pointer-events: none; }
 
 .workspace { position: relative; }
+.ask-repo { position: absolute; top: 18px; bottom: 0; right: 20px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; pointer-events: none; }
+.ask-repo > * { pointer-events: auto; }
+.ask-repo__toggle, .ask-repo__form button { display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid rgba(34,211,238,.3); border-radius: 8px; color: #a5f3fc; background: #102636; font-size: 11px; font-weight: 700; cursor: pointer; }
+.ask-repo__toggle { padding: 8px 11px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+.ask-repo__toggle:hover, .ask-repo__toggle[aria-expanded="true"] { border-color: #22d3ee; }
+.ask-repo__panel { width: min(400px, calc(100vw - 76px)); min-height: 0; flex: 0 1 auto; border: 1px solid rgba(100,116,139,.3); border-radius: 12px; color: #cbd5e1; background: #0d1727; box-shadow: 0 16px 45px rgba(0,0,0,.42); }
+.ask-repo__header { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 16px 14px; }
+.ask-repo__body { padding: 0 16px 16px; }
+.ask-repo__header span { color: #67e8f9; font-size: 9px; font-weight: 750; letter-spacing: .12em; }
+.ask-repo__header h2 { margin: 4px 0 0; color: #e2e8f0; font-size: 18px; }
+.ask-repo__header button { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 6px; color: #94a3b8; background: #172235; cursor: pointer; }
+.ask-repo__form { display: grid; gap: 8px; }
+.ask-repo__form label { color: #94a3b8; font-size: 11px; }
+.ask-repo__form textarea { width: 100%; resize: vertical; padding: 10px; border: 1px solid #344256; border-radius: 8px; color: #e2e8f0; background: #080f1c; font: inherit; font-size: 12px; line-height: 1.5; }
+.ask-repo__form textarea:focus { outline: 1px solid #22d3ee; }
+.ask-repo__form button { justify-self: end; padding: 8px 11px; background: #087f99; color: #ecfeff; }
+.ask-repo__form button:disabled, .ask-repo__chips button:disabled { opacity: .5; cursor: default; }
+.ask-repo__response:not(:empty) { margin-top: 14px; border-top: 1px solid var(--line); }
+.ask-repo__response h3 { margin: 13px 0 7px; color: #cbd5e1; font-size: 11px; }
+.ask-repo__answer, .ask-repo__error { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; }
+.ask-repo__error { color: #fca5a5; padding-top: 10px; }
+.ask-repo__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ask-repo__chips button { display: flex; align-items: center; gap: 5px; max-width: 100%; padding: 5px 8px; border: 1px solid rgba(34,211,238,.25); border-radius: 7px; color: #a5f3fc; background: rgba(8,145,178,.1); font: 10px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; text-align: left; cursor: pointer; }
+.ask-repo__chips button svg { flex: 0 0 auto; }
+.ask-repo__chips button:hover:not(:disabled) { border-color: #22d3ee; }
 .temporal-toggle { position: absolute; z-index: 3; right: 20px; bottom: 99px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid rgba(148,163,184,.16); border-radius: 8px; background: rgba(12,20,35,.94); color: #9aa9bd; font-size: 9px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
 .temporal-toggle label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .temporal-toggle input { accent-color: #a78bfa; }
@@ -284,6 +309,7 @@
   .timebar { grid-template-columns: 135px 35px minmax(100px,1fr) minmax(140px,250px) 42px; gap: 10px; padding-inline: 14px; }
 }
 @media (max-width: 680px) {
+  .ask-repo { top: 48px; right: 10px; }
   .topbar { grid-template-columns: minmax(0,1fr) 14rem; gap: 8px; padding: 10px 12px; }
   .topbar__brand { grid-column: 1; grid-row: 1; }.topbar__center { grid-column: 1 / -1; grid-row: 2; }.canvas-search { grid-column: 2; grid-row: 1; }
   .topbar { min-height: 132px; }.repo-form { height: 38px; }.demo-pills { overflow: auto; }

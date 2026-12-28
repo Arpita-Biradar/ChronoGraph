@@ -1,0 +1,20 @@
+[
+  {"id":"ky-01","repo":"ky","question":"Where does Ky calculate the retry delay and interpret retry timing headers?","expected_nodes":["source/core/Ky.ts","source/core/retry-timing.ts"]},
+  {"id":"ky-02","repo":"ky","question":"How are retry options normalized before Ky uses them?","expected_nodes":["source/utils/normalize.ts","source/types/retry.ts"]},
+  {"id":"ky-03","repo":"ky","question":"Which module merges headers and hook configurations for Ky options?","expected_nodes":["source/utils/merge.ts"]},
+  {"id":"ky-04","repo":"ky","question":"Where are request and response bodies streamed and response size limits applied?","expected_nodes":["source/utils/body.ts","source/core/Ky.ts"]},
+  {"id":"ky-05","repo":"ky","question":"How does Ky wait for a retry delay, and which core file invokes the delay?","expected_nodes":["source/utils/delay.ts","source/core/Ky.ts"]},
+  {"id":"ky-06","repo":"ky","question":"Where are hook types defined, and where are hook options merged?","expected_nodes":["source/types/hooks.ts","source/utils/merge.ts"]},
+  {"id":"flask-01","repo":"flask","question":"How does Flask separate the application class from its sansio App base?","expected_nodes":["src/flask/app.py","src/flask/sansio/app.py"]},
+  {"id":"flask-02","repo":"flask","question":"Which class manages the application context and where does Flask use it?","expected_nodes":["src/flask/ctx.py","src/flask/app.py"]},
+  {"id":"flask-03","repo":"flask","question":"How does Flask provide JSON serialization through its JSON provider classes?","expected_nodes":["src/flask/json/provider.py","src/flask/sansio/app.py"]},
+  {"id":"flask-04","repo":"flask","question":"Where does Flask dispatch class based views using MethodView?","expected_nodes":["src/flask/views.py"]},
+  {"id":"flask-05","repo":"flask","question":"How does Flask dispatch template loading through its Jinja environment?","expected_nodes":["src/flask/templating.py","src/flask/sansio/app.py"]},
+  {"id":"flask-06","repo":"flask","question":"Where does the Flask CLI locate an application and group commands?","expected_nodes":["src/flask/cli.py"]},
+  {"id":"click-01","repo":"click","question":"How do Click command decorators create Command and Group objects?","expected_nodes":["src/click/decorators.py","src/click/core.py"]},
+  {"id":"click-02","repo":"click","question":"Where are Click parameter types defined and used by the core parameter classes?","expected_nodes":["src/click/types.py","src/click/core.py"]},
+  {"id":"click-03","repo":"click","question":"How does HelpFormatter format usage and help tables for Click commands?","expected_nodes":["src/click/formatting.py","src/click/core.py"]},
+  {"id":"click-04","repo":"click","question":"Where does shell completion connect to Click commands and completion items?","expected_nodes":["src/click/shell_completion.py","src/click/core.py"]},
+  {"id":"click-05","repo":"click","question":"How does CliRunner capture command output for tests?","expected_nodes":["src/click/testing.py"]},
+  {"id":"click-06","repo":"click","question":"Where is Click's TextWrapper used to wrap help text?","expected_nodes":["src/click/_textwrap.py","src/click/formatting.py"]}
+]

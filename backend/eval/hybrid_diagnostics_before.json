@@ -1,0 +1,250 @@
+[
+  {
+    "id": "ky-05",
+    "question": "How does Ky wait for a retry delay, and which core file invokes the delay?",
+    "expected": [
+      {
+        "id": "source/utils/delay.ts",
+        "in_candidate_pool": false,
+        "sim_score": 0.25019222497940063,
+        "is_1hop_neighbor": false,
+        "hub_penalty": 0.0,
+        "final_score": 0.25019222497940063
+      },
+      {
+        "id": "source/core/Ky.ts",
+        "in_candidate_pool": true,
+        "sim_score": 0.39268648624420166,
+        "is_1hop_neighbor": false,
+        "hub_penalty": 0.3076923076923077,
+        "final_score": 0.3773018708595863
+      }
+    ],
+    "baseline": [
+      "test-d/forced-retry.ts",
+      "source/core/Ky.ts",
+      "source/errors/ForceRetryError.ts",
+      "source/core/retry-timing.ts",
+      "test-d/retry.ts"
+    ],
+    "hybrid_selected": [
+      {
+        "id": "source/errors/ForceRetryError.ts",
+        "sim_score": 0.3876813054084778,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.6376813054084778
+      },
+      {
+        "id": "source/core/retry-timing.ts",
+        "sim_score": 0.3720484972000122,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.6220484972000122
+      },
+      {
+        "id": "source/types/retry.ts",
+        "sim_score": 0.3533501625061035,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.6033501625061035
+      },
+      {
+        "id": "source/types/ResponsePromise.ts",
+        "sim_score": 0.317606121301651,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.567606121301651
+      },
+      {
+        "id": "source/utils/timeout.ts",
+        "sim_score": 0.2699166536331177,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.5199166536331177
+      }
+    ]
+  },
+  {
+    "id": "flask-02",
+    "question": "Which class manages the application context and where does Flask use it?",
+    "expected": [
+      {
+        "id": "src/flask/ctx.py",
+        "in_candidate_pool": true,
+        "sim_score": 0.5475414991378784,
+        "is_1hop_neighbor": false,
+        "hub_penalty": 0.0,
+        "final_score": 0.5475414991378784
+      },
+      {
+        "id": "src/flask/app.py",
+        "in_candidate_pool": true,
+        "sim_score": 0.537431001663208,
+        "is_1hop_neighbor": false,
+        "hub_penalty": 0.0,
+        "final_score": 0.537431001663208
+      }
+    ],
+    "baseline": [
+      "src/flask/ctx.py",
+      "src/flask/app.py",
+      "src/flask/testing.py",
+      "examples/javascript/js_example/__init__.py",
+      "src/flask/cli.py"
+    ],
+    "hybrid_selected": [
+      {
+        "id": "src/flask/testing.py",
+        "sim_score": 0.525078535079956,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.775078535079956
+      },
+      {
+        "id": "src/flask/cli.py",
+        "sim_score": 0.50432950258255,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.75432950258255
+      },
+      {
+        "id": "src/flask/helpers.py",
+        "sim_score": 0.4849330186843872,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.7349330186843872
+      },
+      {
+        "id": "src/flask/templating.py",
+        "sim_score": 0.47552189230918884,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.7255218923091888
+      },
+      {
+        "id": "src/flask/sansio/app.py",
+        "sim_score": 0.456302285194397,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.706302285194397
+      }
+    ]
+  },
+  {
+    "id": "flask-06",
+    "question": "Where does the Flask CLI locate an application and group commands?",
+    "expected": [
+      {
+        "id": "src/flask/cli.py",
+        "in_candidate_pool": true,
+        "sim_score": 0.6661319732666016,
+        "is_1hop_neighbor": false,
+        "hub_penalty": 0.0,
+        "final_score": 0.6661319732666016
+      }
+    ],
+    "baseline": [
+      "src/flask/cli.py",
+      "src/flask/app.py",
+      "src/flask/ctx.py",
+      "src/flask/testing.py",
+      "src/flask/sansio/app.py"
+    ],
+    "hybrid_selected": [
+      {
+        "id": "src/flask/ctx.py",
+        "sim_score": 0.540512204170227,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.790512204170227
+      },
+      {
+        "id": "src/flask/testing.py",
+        "sim_score": 0.5115715861320496,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.7615715861320496
+      },
+      {
+        "id": "src/flask/sansio/app.py",
+        "sim_score": 0.5049993991851807,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.7549993991851807
+      },
+      {
+        "id": "src/flask/helpers.py",
+        "sim_score": 0.46748995780944824,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.7174899578094482
+      },
+      {
+        "id": "src/flask/templating.py",
+        "sim_score": 0.45606833696365356,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.7060683369636536
+      }
+    ]
+  },
+  {
+    "id": "click-05",
+    "question": "How does CliRunner capture command output for tests?",
+    "expected": [
+      {
+        "id": "src/click/testing.py",
+        "in_candidate_pool": true,
+        "sim_score": 0.3934406042098999,
+        "is_1hop_neighbor": false,
+        "hub_penalty": 0.25,
+        "final_score": 0.3809406042098999
+      }
+    ],
+    "baseline": [
+      "src/click/testing.py",
+      "src/click/_compat.py",
+      "src/click/_winconsole.py",
+      "src/click/core.py",
+      "src/click/utils.py"
+    ],
+    "hybrid_selected": [
+      {
+        "id": "src/click/_winconsole.py",
+        "sim_score": 0.32767608761787415,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.5776760876178741
+      },
+      {
+        "id": "src/click/decorators.py",
+        "sim_score": 0.27785709500312805,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.527857095003128
+      },
+      {
+        "id": "src/click/utils.py",
+        "sim_score": 0.2875359058380127,
+        "hub_penalty": 0.25,
+        "is_1hop_neighbor": true,
+        "final_score": 0.5250359058380127
+      },
+      {
+        "id": "src/click/core.py",
+        "sim_score": 0.30407896637916565,
+        "hub_penalty": 0.625,
+        "is_1hop_neighbor": true,
+        "final_score": 0.5228289663791656
+      },
+      {
+        "id": "src/click/_termui_impl.py",
+        "sim_score": 0.27156198024749756,
+        "hub_penalty": 0.0,
+        "is_1hop_neighbor": true,
+        "final_score": 0.5215619802474976
+      }
+    ]
+  }
+]

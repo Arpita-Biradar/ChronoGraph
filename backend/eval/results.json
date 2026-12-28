@@ -1,0 +1,3624 @@
+{
+  "settings": {
+    "top_k": 5,
+    "entry_k": 2,
+    "candidate_k": 10,
+    "indexes": {
+      "ky": "faiss",
+      "flask": "faiss",
+      "click": "faiss"
+    },
+    "hybrid_neighbor_bonus": 0.08,
+    "hybrid_similarity": "candidate max normalization",
+    "hybrid_top_1_locked": true,
+    "llm_enabled": false,
+    "latency_scope": "retrieval and answer generation, excluding index construction",
+    "groundedness_scope": "returned citations; citation validation occurs in the answer engine"
+  },
+  "summary": {
+    "baseline": {
+      "queries": 18,
+      "recall_at_5": 0.7777777777777778,
+      "hit_at_5": 0.9444444444444444,
+      "citation_groundedness": 1.0,
+      "queries_with_citations": 18,
+      "hallucinated_citations": 0,
+      "avg_latency_ms": 48.78478888874977,
+      "avg_prompt_tokens": 0.0
+    },
+    "graphrag_naive": {
+      "queries": 18,
+      "recall_at_5": 0.75,
+      "hit_at_5": 0.8888888888888888,
+      "citation_groundedness": 1.0,
+      "queries_with_citations": 18,
+      "hallucinated_citations": 0,
+      "avg_latency_ms": 34.08122222238793,
+      "avg_prompt_tokens": 0.0
+    },
+    "graphrag_hybrid": {
+      "queries": 18,
+      "recall_at_5": 0.8611111111111112,
+      "hit_at_5": 1.0,
+      "citation_groundedness": 1.0,
+      "queries_with_citations": 18,
+      "hallucinated_citations": 0,
+      "avg_latency_ms": 29.62223888880544,
+      "avg_prompt_tokens": 0.0
+    }
+  },
+  "comparison_totals": {
+    "naive_dropped_expected_vs_baseline": 6,
+    "naive_added_expected_vs_baseline": 6,
+    "hybrid_recovered_expected_vs_naive": 6,
+    "hybrid_dropped_expected_vs_naive": 3
+  },
+  "results": [
+    {
+      "id": "ky-01",
+      "repo": "ky",
+      "question": "Where does Ky calculate the retry delay and interpret retry timing headers?",
+      "expected_nodes": [
+        "source/core/Ky.ts",
+        "source/core/retry-timing.ts"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/types/retry.ts — Imports: source/types/ky.ts, source/types/options.ts; Matching code: If the retry delay from a retry timing header is greater than `maxRetryAfter`, Ky will use `maxRetryAfter`.\n- test-d/retry.ts — Imports: source/types/ky.ts; Matching code: import type {InitHook, RetryOptions} from 'ky';\n- source/core/retry-timing.ts — Matching code: // HTTP-date parsing is limited to IMF-fixdate and the two obsolete HTTP-date formats. Other date-like strings intentionally fall back to the normal retry delay.\n- source/errors/ForceRetryError.ts — Classes: ForceRetryError; Functions: constructor; Imports: source/errors/KyError.ts, source/errors/NonError.ts; Matching code: This is thrown when `ky.retry()` is returned from an `afterResponse` hook. It is observable in `beforeRetry` and `beforeError` hooks via the `isForceRetryError()` type guard.",
+      "retrieved_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "test-d/retry.ts",
+        "source/core/retry-timing.ts",
+        "source/errors/ForceRetryError.ts"
+      ],
+      "cited_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "test-d/retry.ts",
+        "source/core/retry-timing.ts",
+        "source/errors/ForceRetryError.ts"
+      ],
+      "entry_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "test-d/retry.ts",
+        "source/core/retry-timing.ts",
+        "source/errors/ForceRetryError.ts"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 127.94200000098499,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/core/retry-timing.ts"
+        ],
+        "naive_added_expected_vs_baseline": [
+          "source/core/Ky.ts"
+        ],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/core/retry-timing.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-01",
+      "repo": "ky",
+      "question": "Where does Ky calculate the retry delay and interpret retry timing headers?",
+      "expected_nodes": [
+        "source/core/Ky.ts",
+        "source/core/retry-timing.ts"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/types/retry.ts — Imports: source/types/ky.ts, source/types/options.ts; Matching code: If the retry delay from a retry timing header is greater than `maxRetryAfter`, Ky will use `maxRetryAfter`.\n- source/types/ky.ts — Imports: source/types/options.ts, source/types/ResponsePromise.ts; Matching code: Invalid options, an invalid `input`, and an error thrown by an `init` hook reject the returned promise instead of throwing, the same way `fetch()` reports them. They are not passed to `beforeError` ho\n- source/types/options.ts — Imports: source/types/retry.ts, source/types/ky.ts, source/types/common.ts, source/types/hooks.ts; Matching code: // `null` is intentionally not allowed in the object form even though the runtime sends it as the string `'null'` (like `URLSearchParams` does), so accidental nulls are caught by the type checker.\n- source/core/Ky.ts — Classes: Ky; Functions: #calculateRetryDelay, #calculateDelay, #retry, #retryFromError, #applyBeforeRetryOptions, cloneInitHookOptions, create, constructor; Imports: source/core/retry-timing.ts, source/core/constants.ts; Matching code: calculateRetryTimingDelay,",
+      "retrieved_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "cited_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "entry_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts"
+      ],
+      "expanded_nodes": [
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 123.69869999929506,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/core/retry-timing.ts"
+        ],
+        "naive_added_expected_vs_baseline": [
+          "source/core/Ky.ts"
+        ],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/core/retry-timing.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-01",
+      "repo": "ky",
+      "question": "Where does Ky calculate the retry delay and interpret retry timing headers?",
+      "expected_nodes": [
+        "source/core/Ky.ts",
+        "source/core/retry-timing.ts"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/types/retry.ts — Imports: source/types/ky.ts, source/types/options.ts; Matching code: If the retry delay from a retry timing header is greater than `maxRetryAfter`, Ky will use `maxRetryAfter`.\n- test-d/retry.ts — Imports: source/types/ky.ts; Matching code: import type {InitHook, RetryOptions} from 'ky';\n- source/core/retry-timing.ts — Matching code: // HTTP-date parsing is limited to IMF-fixdate and the two obsolete HTTP-date formats. Other date-like strings intentionally fall back to the normal retry delay.\n- source/core/Ky.ts — Classes: Ky; Functions: #calculateRetryDelay, #calculateDelay, #retry, #retryFromError, #applyBeforeRetryOptions, cloneInitHookOptions, create, constructor; Imports: source/core/retry-timing.ts, source/core/constants.ts; Matching code: calculateRetryTimingDelay,",
+      "retrieved_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "test-d/retry.ts",
+        "source/core/retry-timing.ts",
+        "source/core/Ky.ts"
+      ],
+      "cited_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "test-d/retry.ts",
+        "source/core/retry-timing.ts",
+        "source/core/Ky.ts"
+      ],
+      "entry_nodes": [
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts"
+      ],
+      "expanded_nodes": [
+        "source/core/Ky.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 83.58380000026955,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "test-d/forced-retry.ts",
+          "sim_score": 0.5364314317703247,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "source/types/retry.ts",
+          "sim_score": 0.4523392915725708,
+          "sim_norm": 0.8432378581541465,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8432378581541465
+        },
+        {
+          "id": "test-d/retry.ts",
+          "sim_score": 0.446551114320755,
+          "sim_norm": 0.8324477051000764,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8324477051000764
+        },
+        {
+          "id": "source/core/retry-timing.ts",
+          "sim_score": 0.4384094774723053,
+          "sim_norm": 0.8172703005591442,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8172703005591442
+        },
+        {
+          "id": "source/core/Ky.ts",
+          "sim_score": 0.37184348702430725,
+          "sim_norm": 0.6931799014780953,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.7731799014780952
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/core/retry-timing.ts"
+        ],
+        "naive_added_expected_vs_baseline": [
+          "source/core/Ky.ts"
+        ],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/core/retry-timing.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-02",
+      "repo": "ky",
+      "question": "How are retry options normalized before Ky uses them?",
+      "expected_nodes": [
+        "source/utils/normalize.ts",
+        "source/types/retry.ts"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- test-d/retry.ts — Imports: source/types/ky.ts; Matching code: import type {InitHook, RetryOptions} from 'ky';\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/types/retry.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: export type MutableRetryOptions = Omit<RetryOptions, 'methods' | 'statusCodes' | 'afterStatusCodes'> & {\n- source/types/hooks.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: This hook enables you to modify the options before they are used to construct the request. The hook function receives the mutable options object and can modify it in place. You could, for example, mod\n- source/utils/normalize.ts — Imports: source/utils/is.ts; Matching code: import type {RetryOptions} from '../types/retry.js';",
+      "retrieved_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "source/types/hooks.ts",
+        "source/utils/normalize.ts"
+      ],
+      "cited_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "source/types/hooks.ts",
+        "source/utils/normalize.ts"
+      ],
+      "entry_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "source/types/hooks.ts",
+        "source/utils/normalize.ts"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 57.650199998533935,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/types/retry.ts",
+          "source/utils/normalize.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/types/retry.ts",
+          "source/utils/normalize.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-02",
+      "repo": "ky",
+      "question": "How are retry options normalized before Ky uses them?",
+      "expected_nodes": [
+        "source/utils/normalize.ts",
+        "source/types/retry.ts"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- test-d/retry.ts — Imports: source/types/ky.ts; Matching code: import type {InitHook, RetryOptions} from 'ky';\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/types/ky.ts — Imports: source/types/options.ts, source/types/ResponsePromise.ts; Matching code: Invalid options, an invalid `input`, and an error thrown by an `init` hook reject the returned promise instead of throwing, the same way `fetch()` reports them. They are not passed to `beforeError` ho",
+      "retrieved_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts",
+        "source/types/ky.ts"
+      ],
+      "cited_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts",
+        "source/types/ky.ts"
+      ],
+      "entry_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts"
+      ],
+      "expanded_nodes": [
+        "source/types/ky.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 64.97260000105598,
+      "metrics": {
+        "recall_at_5": 0.0,
+        "hit_at_5": false,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 3,
+        "citation_count": 3,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/types/retry.ts",
+          "source/utils/normalize.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/types/retry.ts",
+          "source/utils/normalize.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-02",
+      "repo": "ky",
+      "question": "How are retry options normalized before Ky uses them?",
+      "expected_nodes": [
+        "source/utils/normalize.ts",
+        "source/types/retry.ts"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- test-d/retry.ts — Imports: source/types/ky.ts; Matching code: import type {InitHook, RetryOptions} from 'ky';\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/types/retry.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: export type MutableRetryOptions = Omit<RetryOptions, 'methods' | 'statusCodes' | 'afterStatusCodes'> & {\n- source/types/hooks.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: This hook enables you to modify the options before they are used to construct the request. The hook function receives the mutable options object and can modify it in place. You could, for example, mod\n- source/utils/normalize.ts — Imports: source/utils/is.ts; Matching code: import type {RetryOptions} from '../types/retry.js';",
+      "retrieved_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "source/types/hooks.ts",
+        "source/utils/normalize.ts"
+      ],
+      "cited_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts",
+        "source/types/retry.ts",
+        "source/types/hooks.ts",
+        "source/utils/normalize.ts"
+      ],
+      "entry_nodes": [
+        "test-d/retry.ts",
+        "test-d/forced-retry.ts"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 61.60809999892081,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "test-d/retry.ts",
+          "sim_score": 0.5070078372955322,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "test-d/forced-retry.ts",
+          "sim_score": 0.5028383731842041,
+          "sim_norm": 0.9917763320315347,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.9917763320315347
+        },
+        {
+          "id": "source/types/retry.ts",
+          "sim_score": 0.49392661452293396,
+          "sim_norm": 0.9741991704854588,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.9741991704854588
+        },
+        {
+          "id": "source/types/hooks.ts",
+          "sim_score": 0.4237375855445862,
+          "sim_norm": 0.8357614111152127,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8357614111152127
+        },
+        {
+          "id": "source/utils/normalize.ts",
+          "sim_score": 0.4173145890235901,
+          "sim_norm": 0.8230929747548253,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8230929747548253
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/types/retry.ts",
+          "source/utils/normalize.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/types/retry.ts",
+          "source/utils/normalize.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-03",
+      "repo": "ky",
+      "question": "Which module merges headers and hook configurations for Ky options?",
+      "expected_nodes": [
+        "source/utils/merge.ts"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- source/types/hooks.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: This hook enables you to modify the options before they are used to construct the request. The hook function receives the mutable options object and can modify it in place. You could, for example, mod\n- test-d/method-options.ts — Imports: source/types/ky.ts; Matching code: import ky, {type Options} from 'ky';\n- source/utils/merge.ts — Functions: newHookValue; Imports: source/types/ky.ts, source/utils/is.ts; Matching code: By default, `.extend()` deep-merges options with the parent instance: hooks get appended, headers get merged, and search parameters get accumulated. Use `replaceOption` when you want to fully replace \n- test-d/request-options.ts — Imports: source/types/ky.ts; Matching code: import ky, {type Options} from 'ky';\n- source/index.ts — Imports: source/core/Ky.ts, source/types/ky.ts, source/types/options.ts, source/core/constants.ts, source/types/ResponsePromise.ts, source/utils/merge.ts, source/utils/types.ts; Matching code: const ky: Partial<Mutable<KyInstance>> = (input: Input, options?: Options) => createRequest(input, () => validateAndMerge(defaults, options));",
+      "retrieved_nodes": [
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/utils/merge.ts",
+        "test-d/request-options.ts",
+        "source/index.ts"
+      ],
+      "cited_nodes": [
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/utils/merge.ts",
+        "test-d/request-options.ts",
+        "source/index.ts"
+      ],
+      "entry_nodes": [
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/utils/merge.ts",
+        "test-d/request-options.ts",
+        "source/index.ts"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 305.0000999992335,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/utils/merge.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/utils/merge.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-03",
+      "repo": "ky",
+      "question": "Which module merges headers and hook configurations for Ky options?",
+      "expected_nodes": [
+        "source/utils/merge.ts"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- source/types/hooks.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: This hook enables you to modify the options before they are used to construct the request. The hook function receives the mutable options object and can modify it in place. You could, for example, mod\n- test-d/method-options.ts — Imports: source/types/ky.ts; Matching code: import ky, {type Options} from 'ky';\n- source/types/ky.ts — Imports: source/types/options.ts, source/types/ResponsePromise.ts; Matching code: Invalid options, an invalid `input`, and an error thrown by an `init` hook reject the returned promise instead of throwing, the same way `fetch()` reports them. They are not passed to `beforeError` ho\n- source/types/options.ts — Imports: source/types/ky.ts, source/types/common.ts, source/types/hooks.ts, source/types/retry.ts; Matching code: The total number of bytes to be transferred. This is an estimate and may be `0` for an empty transfer or when the total size cannot be determined.\n- source/core/Ky.ts — Classes: Ky; Functions: cloneInitHookOptions, #applyBeforeRetryOptions, #getNormalizedOptions, create, constructor, #run, #calculateDelay, #calculateRetryDelay; Imports: source/core/retry-timing.ts, source/core/constants.ts; Matching code: const prefixUrlRenamedErrorMessage = 'The `prefixUrl` option has been renamed `prefix` in v2 and enhanced to allow slashes in input. See also the new `baseUrl` option for improved flexibility with sta",
+      "retrieved_nodes": [
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "cited_nodes": [
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "entry_nodes": [
+        "source/types/hooks.ts",
+        "test-d/method-options.ts"
+      ],
+      "expanded_nodes": [
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 23.760899999615503,
+      "metrics": {
+        "recall_at_5": 0.0,
+        "hit_at_5": false,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/utils/merge.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/utils/merge.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-03",
+      "repo": "ky",
+      "question": "Which module merges headers and hook configurations for Ky options?",
+      "expected_nodes": [
+        "source/utils/merge.ts"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- source/types/hooks.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: This hook enables you to modify the options before they are used to construct the request. The hook function receives the mutable options object and can modify it in place. You could, for example, mod\n- source/utils/merge.ts — Functions: newHookValue; Imports: source/types/ky.ts, source/utils/is.ts; Matching code: By default, `.extend()` deep-merges options with the parent instance: hooks get appended, headers get merged, and search parameters get accumulated. Use `replaceOption` when you want to fully replace \n- test-d/method-options.ts — Imports: source/types/ky.ts; Matching code: import ky, {type Options} from 'ky';\n- source/index.ts — Imports: source/core/Ky.ts, source/types/ky.ts, source/types/options.ts, source/core/constants.ts, source/types/ResponsePromise.ts, source/utils/merge.ts, source/utils/types.ts; Matching code: const ky: Partial<Mutable<KyInstance>> = (input: Input, options?: Options) => createRequest(input, () => validateAndMerge(defaults, options));\n- test-d/request-options.ts — Imports: source/types/ky.ts; Matching code: import ky, {type Options} from 'ky';",
+      "retrieved_nodes": [
+        "source/types/hooks.ts",
+        "source/utils/merge.ts",
+        "test-d/method-options.ts",
+        "source/index.ts",
+        "test-d/request-options.ts"
+      ],
+      "cited_nodes": [
+        "source/types/hooks.ts",
+        "source/utils/merge.ts",
+        "test-d/method-options.ts",
+        "source/index.ts",
+        "test-d/request-options.ts"
+      ],
+      "entry_nodes": [
+        "source/types/hooks.ts",
+        "test-d/method-options.ts"
+      ],
+      "expanded_nodes": [
+        "source/utils/merge.ts",
+        "source/index.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 24.19720000034431,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "source/types/hooks.ts",
+          "sim_score": 0.5507122278213501,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "source/utils/merge.ts",
+          "sim_score": 0.42991942167282104,
+          "sim_norm": 0.780660751575478,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.860660751575478
+        },
+        {
+          "id": "test-d/method-options.ts",
+          "sim_score": 0.46360835433006287,
+          "sim_norm": 0.841834139336482,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.841834139336482
+        },
+        {
+          "id": "source/index.ts",
+          "sim_score": 0.3756762444972992,
+          "sim_norm": 0.6821643419531404,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.7621643419531403
+        },
+        {
+          "id": "test-d/request-options.ts",
+          "sim_score": 0.39087414741516113,
+          "sim_norm": 0.7097611559515978,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.7097611559515978
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/utils/merge.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/utils/merge.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-04",
+      "repo": "ky",
+      "question": "Where are request and response bodies streamed and response size limits applied?",
+      "expected_nodes": [
+        "source/utils/body.ts",
+        "source/core/Ky.ts"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- source/errors/ResponseSizeError.ts — Classes: ResponseSizeError; Functions: constructor; Imports: source/errors/KyError.ts, source/types/ky.ts; Matching code: Error thrown when the response body exceeds `maxResponseSize`. It has a `request` property with the `Request` object and a `maxResponseSize` property with the configured limit in bytes.\n- source/utils/body.ts — Imports: source/utils/is.ts; Matching code: import {responseTypes, usualFormBoundarySize} from '../core/constants.js';\n- source/types/ResponsePromise.ts — Imports: source/types/response.ts, source/types/standard-schema.ts, source/types/ky.ts; Matching code: Invalid options, an invalid `input`, and an error thrown by an `init` hook reject the returned promise instead of throwing, the same way `fetch()` reports them. They are not passed to `beforeError` ho\n- test-d/response-size.ts — Imports: source/types/ky.ts; Matching code: type Options, type KyRequest, type KyError, ResponseSizeError, isResponseSizeError,\n- source/errors/HTTPError.ts — Classes: HTTPError; Functions: constructor; Imports: source/errors/KyError.ts; Matching code: The error has a `response` property with the `Response` object, a `request` property with the `Request` object, an `options` property with the normalized options (either passed to `ky` when creating a",
+      "retrieved_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts",
+        "source/types/ResponsePromise.ts",
+        "test-d/response-size.ts",
+        "source/errors/HTTPError.ts"
+      ],
+      "cited_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts",
+        "source/types/ResponsePromise.ts",
+        "test-d/response-size.ts",
+        "source/errors/HTTPError.ts"
+      ],
+      "entry_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts",
+        "source/types/ResponsePromise.ts",
+        "test-d/response-size.ts",
+        "source/errors/HTTPError.ts"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 20.941799999491195,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-04",
+      "repo": "ky",
+      "question": "Where are request and response bodies streamed and response size limits applied?",
+      "expected_nodes": [
+        "source/utils/body.ts",
+        "source/core/Ky.ts"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- source/errors/ResponseSizeError.ts — Classes: ResponseSizeError; Functions: constructor; Imports: source/errors/KyError.ts, source/types/ky.ts; Matching code: Error thrown when the response body exceeds `maxResponseSize`. It has a `request` property with the `Request` object and a `maxResponseSize` property with the configured limit in bytes.\n- source/utils/body.ts — Imports: source/utils/is.ts; Matching code: import {responseTypes, usualFormBoundarySize} from '../core/constants.js';\n- source/types/ky.ts — Imports: source/types/ResponsePromise.ts, source/types/options.ts; Matching code: Invalid options, an invalid `input`, and an error thrown by an `init` hook reject the returned promise instead of throwing, the same way `fetch()` reports them. They are not passed to `beforeError` ho\n- source/utils/is.ts — Matching code: // An `Error` from another realm (an iframe, a worker, a `vm` context, or a duplicated dependency) fails `instanceof`, so the internal brand is checked as well, the same way the request and response c\n- source/utils/timeout.ts — Functions: timeout; Imports: source/utils/body.ts; Matching code: // A response arriving after the timeout already won is discarded, so its unused body is cancelled. Fire-and-forget: cancellation failures are ignored and never delay the rejection.",
+      "retrieved_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts",
+        "source/types/ky.ts",
+        "source/utils/is.ts",
+        "source/utils/timeout.ts"
+      ],
+      "cited_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts",
+        "source/types/ky.ts",
+        "source/utils/is.ts",
+        "source/utils/timeout.ts"
+      ],
+      "entry_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts"
+      ],
+      "expanded_nodes": [
+        "source/types/ky.ts",
+        "source/utils/is.ts",
+        "source/utils/timeout.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 27.696600000126637,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-04",
+      "repo": "ky",
+      "question": "Where are request and response bodies streamed and response size limits applied?",
+      "expected_nodes": [
+        "source/utils/body.ts",
+        "source/core/Ky.ts"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- source/errors/ResponseSizeError.ts — Classes: ResponseSizeError; Functions: constructor; Imports: source/errors/KyError.ts, source/types/ky.ts; Matching code: Error thrown when the response body exceeds `maxResponseSize`. It has a `request` property with the `Request` object and a `maxResponseSize` property with the configured limit in bytes.\n- source/utils/body.ts — Imports: source/utils/is.ts; Matching code: import {responseTypes, usualFormBoundarySize} from '../core/constants.js';\n- source/types/ResponsePromise.ts — Imports: source/types/response.ts, source/types/standard-schema.ts, source/types/ky.ts; Matching code: Invalid options, an invalid `input`, and an error thrown by an `init` hook reject the returned promise instead of throwing, the same way `fetch()` reports them. They are not passed to `beforeError` ho\n- test-d/response-size.ts — Imports: source/types/ky.ts; Matching code: type Options, type KyRequest, type KyError, ResponseSizeError, isResponseSizeError,\n- source/core/constants.ts — Classes: RetryMarker; Functions: isRetryMarker, constructor; Imports: source/types/ky.ts; Matching code: // Bun and Deno support streaming request bodies but never read the `duplex` option, which the check relies on to tell streaming support apart from WebKit, where the `Request` constructor accepts a st",
+      "retrieved_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts",
+        "source/types/ResponsePromise.ts",
+        "test-d/response-size.ts",
+        "source/core/constants.ts"
+      ],
+      "cited_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts",
+        "source/types/ResponsePromise.ts",
+        "test-d/response-size.ts",
+        "source/core/constants.ts"
+      ],
+      "entry_nodes": [
+        "source/errors/ResponseSizeError.ts",
+        "source/utils/body.ts"
+      ],
+      "expanded_nodes": [
+        "source/core/constants.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 22.692900000038208,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "source/errors/ResponseSizeError.ts",
+          "sim_score": 0.5434931516647339,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "source/utils/body.ts",
+          "sim_score": 0.5158352255821228,
+          "sim_norm": 0.9491108103241152,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.9491108103241152
+        },
+        {
+          "id": "source/types/ResponsePromise.ts",
+          "sim_score": 0.38567671179771423,
+          "sim_norm": 0.7096257066282735,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.7096257066282735
+        },
+        {
+          "id": "test-d/response-size.ts",
+          "sim_score": 0.3834184408187866,
+          "sim_norm": 0.7054706018730241,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.7054706018730241
+        },
+        {
+          "id": "source/core/constants.ts",
+          "sim_score": 0.3335583209991455,
+          "sim_norm": 0.6137304949978626,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.6937304949978625
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-05",
+      "repo": "ky",
+      "question": "How does Ky wait for a retry delay, and which core file invokes the delay?",
+      "expected_nodes": [
+        "source/utils/delay.ts",
+        "source/core/Ky.ts"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/core/Ky.ts — Classes: Ky; Functions: #calculateRetryDelay, #calculateDelay, #retry, #retryFromError, #applyBeforeRetryOptions, cloneInitHookOptions, create, constructor; Imports: source/core/retry-timing.ts, source/core/constants.ts; Matching code: const prefixUrlRenamedErrorMessage = 'The `prefixUrl` option has been renamed `prefix` in v2 and enhanced to allow slashes in input. See also the new `baseUrl` option for improved flexibility with sta\n- source/errors/ForceRetryError.ts — Classes: ForceRetryError; Functions: constructor; Imports: source/errors/KyError.ts, source/errors/NonError.ts; Matching code: // The custom delay flows straight into `setTimeout`, so a negative or `NaN` value would be clamped to 1ms and silently collapse the backoff, the same failure mode validated away for `retry.delay`.\n- source/core/retry-timing.ts — Matching code: // HTTP-date parsing is limited to IMF-fixdate and the two obsolete HTTP-date formats. Other date-like strings intentionally fall back to the normal retry delay.\n- test-d/retry.ts — Imports: source/types/ky.ts; Matching code: import type {InitHook, RetryOptions} from 'ky';",
+      "retrieved_nodes": [
+        "test-d/forced-retry.ts",
+        "source/core/Ky.ts",
+        "source/errors/ForceRetryError.ts",
+        "source/core/retry-timing.ts",
+        "test-d/retry.ts"
+      ],
+      "cited_nodes": [
+        "test-d/forced-retry.ts",
+        "source/core/Ky.ts",
+        "source/errors/ForceRetryError.ts",
+        "source/core/retry-timing.ts",
+        "test-d/retry.ts"
+      ],
+      "entry_nodes": [
+        "test-d/forced-retry.ts",
+        "source/core/Ky.ts",
+        "source/errors/ForceRetryError.ts",
+        "source/core/retry-timing.ts",
+        "test-d/retry.ts"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 29.995799999596784,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-05",
+      "repo": "ky",
+      "question": "How does Ky wait for a retry delay, and which core file invokes the delay?",
+      "expected_nodes": [
+        "source/utils/delay.ts",
+        "source/core/Ky.ts"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/core/Ky.ts — Classes: Ky; Functions: #calculateRetryDelay, #calculateDelay, #retry, #retryFromError, #applyBeforeRetryOptions, cloneInitHookOptions, create, constructor; Imports: source/core/retry-timing.ts, source/core/constants.ts; Matching code: const prefixUrlRenamedErrorMessage = 'The `prefixUrl` option has been renamed `prefix` in v2 and enhanced to allow slashes in input. See also the new `baseUrl` option for improved flexibility with sta\n- source/types/ky.ts — Imports: source/types/options.ts, source/types/ResponsePromise.ts; Matching code: import {type stop, type retry} from '../core/constants.js';\n- source/core/constants.ts — Classes: RetryMarker; Functions: isRetryMarker, constructor; Imports: source/types/ky.ts; Matching code: // Size in bytes of a typical form boundary (e.g., '------WebKitFormBoundaryaxpyiPgbbPti10Rw'), used to help estimate upload size. Bun's boundary is 54 bytes, so there the estimate runs 14 bytes low f\n- source/index.ts — Imports: source/core/Ky.ts, source/core/constants.ts, source/types/ky.ts, source/types/options.ts, source/types/ResponsePromise.ts, source/utils/merge.ts, source/utils/types.ts; Matching code: // Matches `Ky.create()`, which only exposes `.bytes()` when the environment implements it.",
+      "retrieved_nodes": [
+        "test-d/forced-retry.ts",
+        "source/core/Ky.ts",
+        "source/types/ky.ts",
+        "source/core/constants.ts",
+        "source/index.ts"
+      ],
+      "cited_nodes": [
+        "test-d/forced-retry.ts",
+        "source/core/Ky.ts",
+        "source/types/ky.ts",
+        "source/core/constants.ts",
+        "source/index.ts"
+      ],
+      "entry_nodes": [
+        "test-d/forced-retry.ts",
+        "source/core/Ky.ts"
+      ],
+      "expanded_nodes": [
+        "source/types/ky.ts",
+        "source/core/constants.ts",
+        "source/index.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 28.369100000418257,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-05",
+      "repo": "ky",
+      "question": "How does Ky wait for a retry delay, and which core file invokes the delay?",
+      "expected_nodes": [
+        "source/utils/delay.ts",
+        "source/core/Ky.ts"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- test-d/forced-retry.ts — Imports: source/types/ky.ts; Matching code: ky.retry({delay: undefined});\n- source/errors/ForceRetryError.ts — Classes: ForceRetryError; Functions: constructor; Imports: source/errors/KyError.ts, source/errors/NonError.ts; Matching code: // The custom delay flows straight into `setTimeout`, so a negative or `NaN` value would be clamped to 1ms and silently collapse the backoff, the same failure mode validated away for `retry.delay`.\n- source/core/retry-timing.ts — Matching code: // HTTP-date parsing is limited to IMF-fixdate and the two obsolete HTTP-date formats. Other date-like strings intentionally fall back to the normal retry delay.\n- source/core/Ky.ts — Classes: Ky; Functions: #calculateRetryDelay, #calculateDelay, #retry, #retryFromError, #applyBeforeRetryOptions, cloneInitHookOptions, create, constructor; Imports: source/core/retry-timing.ts, source/core/constants.ts; Matching code: const prefixUrlRenamedErrorMessage = 'The `prefixUrl` option has been renamed `prefix` in v2 and enhanced to allow slashes in input. See also the new `baseUrl` option for improved flexibility with sta\n- source/types/retry.ts — Imports: source/types/ky.ts, source/types/options.ts; Matching code: If the retry delay from a retry timing header is greater than `maxRetryAfter`, Ky will use `maxRetryAfter`.",
+      "retrieved_nodes": [
+        "test-d/forced-retry.ts",
+        "source/errors/ForceRetryError.ts",
+        "source/core/retry-timing.ts",
+        "source/core/Ky.ts",
+        "source/types/retry.ts"
+      ],
+      "cited_nodes": [
+        "test-d/forced-retry.ts",
+        "source/errors/ForceRetryError.ts",
+        "source/core/retry-timing.ts",
+        "source/core/Ky.ts",
+        "source/types/retry.ts"
+      ],
+      "entry_nodes": [
+        "test-d/forced-retry.ts",
+        "source/core/Ky.ts"
+      ],
+      "expanded_nodes": [
+        "source/errors/ForceRetryError.ts",
+        "source/core/retry-timing.ts",
+        "source/types/retry.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 23.0308000009245,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "test-d/forced-retry.ts",
+          "sim_score": 0.48795753717422485,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "source/errors/ForceRetryError.ts",
+          "sim_score": 0.3876813054084778,
+          "sim_norm": 0.7944980369676234,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8744980369676234
+        },
+        {
+          "id": "source/core/retry-timing.ts",
+          "sim_score": 0.3720484972000122,
+          "sim_norm": 0.7624608062303023,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8424608062303023
+        },
+        {
+          "id": "source/core/Ky.ts",
+          "sim_score": 0.39268648624420166,
+          "sim_norm": 0.804755447611814,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.804755447611814
+        },
+        {
+          "id": "source/types/retry.ts",
+          "sim_score": 0.3533501625061035,
+          "sim_norm": 0.724141212270977,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.804141212270977
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-06",
+      "repo": "ky",
+      "question": "Where are hook types defined, and where are hook options merged?",
+      "expected_nodes": [
+        "source/types/hooks.ts",
+        "source/utils/merge.ts"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- test-d/hooks.ts — Imports: source/types/ky.ts; Matching code: const initHook: InitHook = options => {\n- source/types/hooks.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: This hook enables you to modify the options before they are used to construct the request. The hook function receives the mutable options object and can modify it in place. You could, for example, mod\n- test-d/method-options.ts — Imports: source/types/ky.ts; Matching code: import ky, {type Options} from 'ky';\n- source/utils/merge.ts — Functions: newHookValue; Imports: source/types/ky.ts, source/utils/is.ts; Matching code: By default, `.extend()` deep-merges options with the parent instance: hooks get appended, headers get merged, and search parameters get accumulated. Use `replaceOption` when you want to fully replace \n- test-d/normalized-options.ts — Imports: source/types/ky.ts; Matching code: // @ts-expect-error - Inherited request options are frozen too.",
+      "retrieved_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/utils/merge.ts",
+        "test-d/normalized-options.ts"
+      ],
+      "cited_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/utils/merge.ts",
+        "test-d/normalized-options.ts"
+      ],
+      "entry_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/utils/merge.ts",
+        "test-d/normalized-options.ts"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 24.927200000092853,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/utils/merge.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/utils/merge.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-06",
+      "repo": "ky",
+      "question": "Where are hook types defined, and where are hook options merged?",
+      "expected_nodes": [
+        "source/types/hooks.ts",
+        "source/utils/merge.ts"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- test-d/hooks.ts — Imports: source/types/ky.ts; Matching code: const initHook: InitHook = options => {\n- source/types/hooks.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: This hook enables you to modify the options before they are used to construct the request. The hook function receives the mutable options object and can modify it in place. You could, for example, mod\n- source/types/ky.ts — Imports: source/types/options.ts, source/types/ResponsePromise.ts; Matching code: Invalid options, an invalid `input`, and an error thrown by an `init` hook reject the returned promise instead of throwing, the same way `fetch()` reports them. They are not passed to `beforeError` ho\n- source/types/options.ts — Imports: source/types/common.ts, source/types/hooks.ts, source/types/retry.ts, source/types/ky.ts; Matching code: import type {MutableRetryOptions, RetryOptions} from './retry.js';\n- source/core/Ky.ts — Classes: Ky; Functions: cloneInitHookOptions, #applyBeforeRetryOptions, #getNormalizedOptions, create, constructor, #run, #calculateDelay, #calculateRetryDelay; Imports: source/core/retry-timing.ts, source/core/constants.ts; Matching code: } from '../types/options.js';",
+      "retrieved_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts",
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "cited_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts",
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "entry_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts"
+      ],
+      "expanded_nodes": [
+        "source/types/ky.ts",
+        "source/types/options.ts",
+        "source/core/Ky.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 23.574400000143214,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/utils/merge.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/utils/merge.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "ky-06",
+      "repo": "ky",
+      "question": "Where are hook types defined, and where are hook options merged?",
+      "expected_nodes": [
+        "source/types/hooks.ts",
+        "source/utils/merge.ts"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- test-d/hooks.ts — Imports: source/types/ky.ts; Matching code: const initHook: InitHook = options => {\n- source/types/hooks.ts — Imports: source/types/options.ts, source/types/ky.ts; Matching code: This hook enables you to modify the options before they are used to construct the request. The hook function receives the mutable options object and can modify it in place. You could, for example, mod\n- test-d/method-options.ts — Imports: source/types/ky.ts; Matching code: import ky, {type Options} from 'ky';\n- source/utils/merge.ts — Functions: newHookValue; Imports: source/types/ky.ts, source/utils/is.ts; Matching code: By default, `.extend()` deep-merges options with the parent instance: hooks get appended, headers get merged, and search parameters get accumulated. Use `replaceOption` when you want to fully replace \n- source/types/options.ts — Imports: source/types/common.ts, source/types/hooks.ts, source/types/retry.ts, source/types/ky.ts; Matching code: import type {MutableRetryOptions, RetryOptions} from './retry.js';",
+      "retrieved_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/utils/merge.ts",
+        "source/types/options.ts"
+      ],
+      "cited_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts",
+        "test-d/method-options.ts",
+        "source/utils/merge.ts",
+        "source/types/options.ts"
+      ],
+      "entry_nodes": [
+        "test-d/hooks.ts",
+        "source/types/hooks.ts"
+      ],
+      "expanded_nodes": [
+        "source/utils/merge.ts",
+        "source/types/options.ts"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 21.658699999534292,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "test-d/hooks.ts",
+          "sim_score": 0.4482133388519287,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "source/types/hooks.ts",
+          "sim_score": 0.43703898787498474,
+          "sim_norm": 0.9750691244362196,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.9750691244362196
+        },
+        {
+          "id": "test-d/method-options.ts",
+          "sim_score": 0.42756855487823486,
+          "sim_norm": 0.953939826899007,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.953939826899007
+        },
+        {
+          "id": "source/utils/merge.ts",
+          "sim_score": 0.3759952485561371,
+          "sim_norm": 0.838875633463355,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.918875633463355
+        },
+        {
+          "id": "source/types/options.ts",
+          "sim_score": 0.363960862159729,
+          "sim_norm": 0.8120259497229437,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8920259497229437
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "source/utils/merge.ts"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "source/utils/merge.ts"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-01",
+      "repo": "flask",
+      "question": "How does Flask separate the application class from its sansio App base?",
+      "expected_nodes": [
+        "src/flask/app.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: :attr:`app.json <flask.Flask.json>` to an instance of the class.\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, __init__, __init__, get_source, _get_source_explained, _get_source_fast, _iter_loaders, list_templates; Imports: src/flask/sansio/app.py, src/flask/sansio/scaffold.py, src/flask/ctx.py, src/flask/helpers.py; Matching code: from .sansio.app import App\n- src/flask/sansio/scaffold.py — Classes: Scaffold; Functions: _get_exc_class_and_code, _endpoint_from_view_func, setupmethod, __init__, __repr__, _check_setup_finished, static_folder, static_folder; Imports: src/flask/helpers.py, src/flask/templating.py; Matching code: from jinja2 import BaseLoader\n- examples/javascript/js_example/__init__.py — Matching code: from flask import Flask\n- examples/tutorial/flaskr/__init__.py — Functions: create_app; Matching code: \"\"\"Create and configure an instance of the Flask application.\"\"\"",
+      "retrieved_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py",
+        "src/flask/sansio/scaffold.py",
+        "examples/javascript/js_example/__init__.py",
+        "examples/tutorial/flaskr/__init__.py"
+      ],
+      "cited_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py",
+        "src/flask/sansio/scaffold.py",
+        "examples/javascript/js_example/__init__.py",
+        "examples/tutorial/flaskr/__init__.py"
+      ],
+      "entry_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py",
+        "src/flask/sansio/scaffold.py",
+        "examples/javascript/js_example/__init__.py",
+        "examples/tutorial/flaskr/__init__.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 27.33509999961825,
+      "metrics": {
+        "recall_at_5": 0.0,
+        "hit_at_5": false,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/flask/app.py",
+          "src/flask/sansio/app.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-01",
+      "repo": "flask",
+      "question": "How does Flask separate the application class from its sansio App base?",
+      "expected_nodes": [
+        "src/flask/app.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: :attr:`app.json <flask.Flask.json>` to an instance of the class.\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, __init__, __init__, get_source, _get_source_explained, _get_source_fast, _iter_loaders, list_templates; Imports: src/flask/sansio/app.py, src/flask/sansio/scaffold.py, src/flask/ctx.py, src/flask/helpers.py; Matching code: from .sansio.app import App\n- src/flask/sansio/app.py — Classes: App; Functions: _make_timedelta, __init__, _check_setup_finished, name, logger, jinja_env, create_jinja_environment, make_config; Imports: src/flask/sansio/scaffold.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/testing.py; Matching code: \"\"\"The flask object implements a WSGI application and acts as the central\n- src/flask/app.py — Classes: Flask; Functions: app_context, wsgi_app, _make_timedelta, remove_ctx, add_ctx, __init_subclass__, __init__, get_send_file_max_age; Imports: src/flask/sansio/app.py, src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .sansio.app import App\n- src/flask/ctx.py — Classes: _AppCtxGlobals, AppContext; Functions: has_app_context, from_environ, __getattr__, __setattr__, __delattr__, get, pop, setdefault; Imports: src/flask/app.py, src/flask/helpers.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: from .app import Flask",
+      "retrieved_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py"
+      ],
+      "cited_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py"
+      ],
+      "entry_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 24.87219999966328,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/flask/app.py",
+          "src/flask/sansio/app.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-01",
+      "repo": "flask",
+      "question": "How does Flask separate the application class from its sansio App base?",
+      "expected_nodes": [
+        "src/flask/app.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: :attr:`app.json <flask.Flask.json>` to an instance of the class.\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, __init__, __init__, get_source, _get_source_explained, _get_source_fast, _iter_loaders, list_templates; Imports: src/flask/sansio/app.py, src/flask/sansio/scaffold.py, src/flask/ctx.py, src/flask/helpers.py; Matching code: from .sansio.app import App\n- src/flask/sansio/scaffold.py — Classes: Scaffold; Functions: _get_exc_class_and_code, _endpoint_from_view_func, setupmethod, __init__, __repr__, _check_setup_finished, static_folder, static_folder; Imports: src/flask/helpers.py, src/flask/templating.py; Matching code: from jinja2 import BaseLoader\n- src/flask/app.py — Classes: Flask; Functions: app_context, wsgi_app, _make_timedelta, remove_ctx, add_ctx, __init_subclass__, __init__, get_send_file_max_age; Imports: src/flask/sansio/app.py, src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .sansio.app import App\n- src/flask/sansio/app.py — Classes: App; Functions: _make_timedelta, __init__, _check_setup_finished, name, logger, jinja_env, create_jinja_environment, make_config; Imports: src/flask/sansio/scaffold.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/testing.py; Matching code: \"\"\"The flask object implements a WSGI application and acts as the central",
+      "retrieved_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py"
+      ],
+      "cited_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py"
+      ],
+      "entry_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/templating.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/sansio/scaffold.py",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 26.95320000020729,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/flask/json/provider.py",
+          "sim_score": 0.5889945030212402,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/flask/templating.py",
+          "sim_score": 0.5692076683044434,
+          "sim_norm": 0.9664057395861921,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.9664057395861921
+        },
+        {
+          "id": "src/flask/sansio/scaffold.py",
+          "sim_score": 0.4985184073448181,
+          "sim_norm": 0.8463888963100231,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.9263888963100231
+        },
+        {
+          "id": "src/flask/app.py",
+          "sim_score": 0.47517067193984985,
+          "sim_norm": 0.8067489076765022,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8867489076765022
+        },
+        {
+          "id": "src/flask/sansio/app.py",
+          "sim_score": 0.4745347499847412,
+          "sim_norm": 0.8056692338394007,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8856692338394007
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/flask/app.py",
+          "src/flask/sansio/app.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-02",
+      "repo": "flask",
+      "question": "Which class manages the application context and where does Flask use it?",
+      "expected_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/flask/ctx.py — Classes: AppContext, _AppCtxGlobals; Functions: copy_current_request_context, has_request_context, has_app_context, __getattr__, __setattr__, __delattr__, get, pop; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: application context.\n- src/flask/app.py — Classes: Flask; Functions: update_template_context, make_shell_context, app_context, request_context, test_request_context, _make_timedelta, remove_ctx, add_ctx; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .ctx import AppContext\n- src/flask/testing.py — Classes: FlaskClient, FlaskCliRunner, EnvironBuilder; Functions: __init__, json_dumps, _get_werkzeug_version, __init__, session_transaction, _copy_environ, _request_from_builder_args, open; Imports: src/flask/cli.py, src/flask/sessions.py, src/flask/app.py; Matching code: :param app: The Flask application to configure the environment from.\n- examples/javascript/js_example/__init__.py — Matching code: from flask import Flask\n- src/flask/cli.py — Classes: FlaskGroup, NoAppException, ScriptInfo, AppGroup, CertParamType, SeparatedPathType; Functions: make_context, find_best_app, _called_with_wrong_args, find_app_by_string, prepare_import, locate_app, locate_app, locate_app; Imports: src/flask/helpers.py, src/flask/app.py; Matching code: application in the module or raises an exception.",
+      "retrieved_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py",
+        "src/flask/testing.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/cli.py"
+      ],
+      "cited_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py",
+        "src/flask/testing.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/cli.py"
+      ],
+      "entry_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py",
+        "src/flask/testing.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/cli.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 21.696599998904276,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-02",
+      "repo": "flask",
+      "question": "Which class manages the application context and where does Flask use it?",
+      "expected_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/flask/ctx.py — Classes: AppContext, _AppCtxGlobals; Functions: copy_current_request_context, has_request_context, has_app_context, __getattr__, __setattr__, __delattr__, get, pop; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: application context.\n- src/flask/app.py — Classes: Flask; Functions: update_template_context, make_shell_context, app_context, request_context, test_request_context, _make_timedelta, remove_ctx, add_ctx; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .ctx import AppContext\n- src/flask/sansio/app.py — Classes: App; Functions: shell_context_processor, _make_timedelta, __init__, _check_setup_finished, name, logger, jinja_env, create_jinja_environment; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/sansio/scaffold.py, src/flask/testing.py; Matching code: \"\"\"The flask object implements a WSGI application and acts as the central\n- src/flask/helpers.py — Classes: _CollectErrors; Functions: stream_with_context, stream_with_context, stream_with_context, get_debug_flag, get_load_dotenv, make_response, url_for, redirect; Imports: src/flask/wrappers.py; Matching code: :envvar:`FLASK_DEBUG` environment variable. The default is ``False``.\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, __init__, __init__, get_source, _get_source_explained, _get_source_fast, _iter_loaders, list_templates; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sansio/scaffold.py; Matching code: \"\"\"Default template context processor.  Replaces the ``request`` and ``g``",
+      "retrieved_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py",
+        "src/flask/helpers.py",
+        "src/flask/templating.py"
+      ],
+      "cited_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py",
+        "src/flask/sansio/app.py",
+        "src/flask/helpers.py",
+        "src/flask/templating.py"
+      ],
+      "entry_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/sansio/app.py",
+        "src/flask/helpers.py",
+        "src/flask/templating.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 26.927299999442766,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-02",
+      "repo": "flask",
+      "question": "Which class manages the application context and where does Flask use it?",
+      "expected_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/flask/ctx.py — Classes: AppContext, _AppCtxGlobals; Functions: copy_current_request_context, has_request_context, has_app_context, __getattr__, __setattr__, __delattr__, get, pop; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: application context.\n- src/flask/testing.py — Classes: FlaskClient, FlaskCliRunner, EnvironBuilder; Functions: __init__, json_dumps, _get_werkzeug_version, __init__, session_transaction, _copy_environ, _request_from_builder_args, open; Imports: src/flask/cli.py, src/flask/sessions.py, src/flask/app.py; Matching code: :param app: The Flask application to configure the environment from.\n- src/flask/cli.py — Classes: FlaskGroup, NoAppException, ScriptInfo, AppGroup, CertParamType, SeparatedPathType; Functions: make_context, find_best_app, _called_with_wrong_args, find_app_by_string, prepare_import, locate_app, locate_app, locate_app; Imports: src/flask/helpers.py, src/flask/app.py; Matching code: application in the module or raises an exception.\n- src/flask/app.py — Classes: Flask; Functions: update_template_context, make_shell_context, app_context, request_context, test_request_context, _make_timedelta, remove_ctx, add_ctx; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .ctx import AppContext\n- src/flask/helpers.py — Classes: _CollectErrors; Functions: stream_with_context, stream_with_context, stream_with_context, get_debug_flag, get_load_dotenv, make_response, url_for, redirect; Imports: src/flask/wrappers.py; Matching code: :envvar:`FLASK_DEBUG` environment variable. The default is ``False``.",
+      "retrieved_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/testing.py",
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/helpers.py"
+      ],
+      "cited_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/testing.py",
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/helpers.py"
+      ],
+      "entry_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/app.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/testing.py",
+        "src/flask/cli.py",
+        "src/flask/helpers.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 26.501800000914955,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/flask/ctx.py",
+          "sim_score": 0.5475414991378784,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/flask/testing.py",
+          "sim_score": 0.525078535079956,
+          "sim_norm": 0.9589748647485332,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 1.0389748647485333
+        },
+        {
+          "id": "src/flask/cli.py",
+          "sim_score": 0.50432950258255,
+          "sim_norm": 0.9210799608370013,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 1.0010799608370013
+        },
+        {
+          "id": "src/flask/app.py",
+          "sim_score": 0.537431001663208,
+          "sim_norm": 0.9815347375667604,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.9815347375667604
+        },
+        {
+          "id": "src/flask/helpers.py",
+          "sim_score": 0.4849330186843872,
+          "sim_norm": 0.885655278089295,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.965655278089295
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-03",
+      "repo": "flask",
+      "question": "How does Flask provide JSON serialization through its JSON provider classes?",
+      "expected_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: :attr:`~flask.Flask.json_provider_class` to a provider class, or set\n- src/flask/testing.py — Classes: FlaskClient, FlaskCliRunner, EnvironBuilder; Functions: json_dumps, __init__, _get_werkzeug_version, __init__, session_transaction, _copy_environ, _request_from_builder_args, open; Imports: src/flask/cli.py, src/flask/sessions.py, src/flask/app.py; Matching code: from .app import Flask\n- src/flask/wrappers.py — Classes: Request, Response; Functions: on_json_loading_failed, max_content_length, max_content_length, max_form_memory_size, max_form_memory_size, max_form_parts, max_form_parts, endpoint; Imports: src/flask/helpers.py; Matching code: This is configurable through Flask config.\n- examples/javascript/js_example/__init__.py — Matching code: from flask import Flask\n- src/flask/ctx.py — Classes: _AppCtxGlobals, AppContext; Functions: __getattr__, __setattr__, __delattr__, get, pop, setdefault, __contains__, __iter__; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: from .app import Flask",
+      "retrieved_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py",
+        "src/flask/wrappers.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/ctx.py"
+      ],
+      "cited_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py",
+        "src/flask/wrappers.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/ctx.py"
+      ],
+      "entry_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py",
+        "src/flask/wrappers.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/ctx.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 27.937099999689963,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/flask/sansio/app.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/flask/sansio/app.py"
+        ]
+      }
+    },
+    {
+      "id": "flask-03",
+      "repo": "flask",
+      "question": "How does Flask provide JSON serialization through its JSON provider classes?",
+      "expected_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: :attr:`~flask.Flask.json_provider_class` to a provider class, or set\n- src/flask/testing.py — Classes: FlaskClient, FlaskCliRunner, EnvironBuilder; Functions: json_dumps, __init__, _get_werkzeug_version, __init__, session_transaction, _copy_environ, _request_from_builder_args, open; Imports: src/flask/cli.py, src/flask/sessions.py, src/flask/app.py; Matching code: from .app import Flask\n- src/flask/sansio/app.py — Classes: App; Functions: _make_timedelta, __init__, _check_setup_finished, name, logger, jinja_env, create_jinja_environment, make_config; Imports: src/flask/json/provider.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/templating.py, src/flask/sansio/scaffold.py, src/flask/testing.py; Matching code: from ..json.provider import DefaultJSONProvider\n- src/flask/app.py — Classes: Flask; Functions: _make_timedelta, remove_ctx, add_ctx, __init_subclass__, __init__, get_send_file_max_age, send_static_file, open_resource; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .testing import FlaskClient\n- src/flask/cli.py — Classes: FlaskGroup, NoAppException, ScriptInfo, AppGroup, CertParamType, SeparatedPathType; Functions: find_best_app, _called_with_wrong_args, find_app_by_string, prepare_import, locate_app, locate_app, locate_app, get_version; Imports: src/flask/helpers.py, src/flask/app.py; Matching code: from .app import Flask",
+      "retrieved_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/cli.py"
+      ],
+      "cited_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/cli.py"
+      ],
+      "entry_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/cli.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 30.106899999736925,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/flask/sansio/app.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/flask/sansio/app.py"
+        ]
+      }
+    },
+    {
+      "id": "flask-03",
+      "repo": "flask",
+      "question": "How does Flask provide JSON serialization through its JSON provider classes?",
+      "expected_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: :attr:`~flask.Flask.json_provider_class` to a provider class, or set\n- src/flask/testing.py — Classes: FlaskClient, FlaskCliRunner, EnvironBuilder; Functions: json_dumps, __init__, _get_werkzeug_version, __init__, session_transaction, _copy_environ, _request_from_builder_args, open; Imports: src/flask/cli.py, src/flask/sessions.py, src/flask/app.py; Matching code: from .app import Flask\n- src/flask/sessions.py — Classes: SessionMixin, SecureCookieSession, NullSession, SessionInterface, SecureCookieSessionInterface; Functions: permanent, permanent, __init__, _fail, make_null_session, is_null_session, get_cookie_name, get_cookie_domain; Imports: src/flask/app.py, src/flask/wrappers.py; Matching code: from .json.tag import TaggedJSONSerializer\n- src/flask/app.py — Classes: Flask; Functions: _make_timedelta, remove_ctx, add_ctx, __init_subclass__, __init__, get_send_file_max_age, send_static_file, open_resource; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .testing import FlaskClient\n- src/flask/wrappers.py — Classes: Request, Response; Functions: on_json_loading_failed, max_content_length, max_content_length, max_form_memory_size, max_form_memory_size, max_form_parts, max_form_parts, endpoint; Imports: src/flask/helpers.py; Matching code: This is configurable through Flask config.",
+      "retrieved_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py",
+        "src/flask/sessions.py",
+        "src/flask/app.py",
+        "src/flask/wrappers.py"
+      ],
+      "cited_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py",
+        "src/flask/sessions.py",
+        "src/flask/app.py",
+        "src/flask/wrappers.py"
+      ],
+      "entry_nodes": [
+        "src/flask/json/provider.py",
+        "src/flask/testing.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/sessions.py",
+        "src/flask/app.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 22.449300000516814,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/flask/json/provider.py",
+          "sim_score": 0.664591908454895,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/flask/testing.py",
+          "sim_score": 0.4671541154384613,
+          "sim_norm": 0.7029187528396856,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.7029187528396856
+        },
+        {
+          "id": "src/flask/sessions.py",
+          "sim_score": 0.3785059452056885,
+          "sim_norm": 0.5695313776625331,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.6495313776625331
+        },
+        {
+          "id": "src/flask/app.py",
+          "sim_score": 0.37524503469467163,
+          "sim_norm": 0.5646247417713468,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.6446247417713468
+        },
+        {
+          "id": "src/flask/wrappers.py",
+          "sim_score": 0.4196641445159912,
+          "sim_norm": 0.6314614113970562,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.6314614113970562
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/flask/sansio/app.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/flask/sansio/app.py"
+        ]
+      }
+    },
+    {
+      "id": "flask-04",
+      "repo": "flask",
+      "question": "Where does Flask dispatch class based views using MethodView?",
+      "expected_nodes": [
+        "src/flask/views.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/flask/views.py — Classes: MethodView, View; Functions: dispatch_request, as_view, dispatch_request, __init_subclass__; Matching code: create a generic class-based view. Call :meth:`as_view` to create a\n- examples/javascript/js_example/__init__.py — Matching code: from flask import Flask\n- src/flask/ctx.py — Classes: _AppCtxGlobals, AppContext; Functions: __getattr__, __setattr__, __delattr__, get, pop, setdefault, __contains__, __iter__; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: from .app import Flask\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, __init__, __init__, get_source, _get_source_explained, _get_source_fast, _iter_loaders, list_templates; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sansio/scaffold.py; Matching code: class Environment(BaseEnvironment):\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: :attr:`~flask.Flask.json_provider_class` to a provider class, or set",
+      "retrieved_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/ctx.py",
+        "src/flask/templating.py",
+        "src/flask/json/provider.py"
+      ],
+      "cited_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/ctx.py",
+        "src/flask/templating.py",
+        "src/flask/json/provider.py"
+      ],
+      "entry_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/ctx.py",
+        "src/flask/templating.py",
+        "src/flask/json/provider.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 24.658700000145473,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-04",
+      "repo": "flask",
+      "question": "Where does Flask dispatch class based views using MethodView?",
+      "expected_nodes": [
+        "src/flask/views.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/flask/views.py — Classes: MethodView, View; Functions: dispatch_request, as_view, dispatch_request, __init_subclass__; Matching code: create a generic class-based view. Call :meth:`as_view` to create a\n- examples/javascript/js_example/__init__.py — Matching code: from flask import Flask",
+      "retrieved_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py"
+      ],
+      "cited_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py"
+      ],
+      "entry_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 20.549100001517218,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 2,
+        "citation_count": 2,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-04",
+      "repo": "flask",
+      "question": "Where does Flask dispatch class based views using MethodView?",
+      "expected_nodes": [
+        "src/flask/views.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/flask/views.py — Classes: MethodView, View; Functions: dispatch_request, as_view, dispatch_request, __init_subclass__; Matching code: create a generic class-based view. Call :meth:`as_view` to create a\n- examples/javascript/js_example/__init__.py — Matching code: from flask import Flask\n- src/flask/ctx.py — Classes: _AppCtxGlobals, AppContext; Functions: __getattr__, __setattr__, __delattr__, get, pop, setdefault, __contains__, __iter__; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: from .app import Flask\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, __init__, __init__, get_source, _get_source_explained, _get_source_fast, _iter_loaders, list_templates; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sansio/scaffold.py; Matching code: class Environment(BaseEnvironment):\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: :attr:`~flask.Flask.json_provider_class` to a provider class, or set",
+      "retrieved_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/ctx.py",
+        "src/flask/templating.py",
+        "src/flask/json/provider.py"
+      ],
+      "cited_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py",
+        "src/flask/ctx.py",
+        "src/flask/templating.py",
+        "src/flask/json/provider.py"
+      ],
+      "entry_nodes": [
+        "src/flask/views.py",
+        "examples/javascript/js_example/__init__.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 20.27300000008836,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/flask/views.py",
+          "sim_score": 0.7712324261665344,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "examples/javascript/js_example/__init__.py",
+          "sim_score": 0.5988904237747192,
+          "sim_norm": 0.7765368823397982,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.7765368823397982
+        },
+        {
+          "id": "src/flask/ctx.py",
+          "sim_score": 0.4518413841724396,
+          "sim_norm": 0.5858692773310237,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.5858692773310237
+        },
+        {
+          "id": "src/flask/templating.py",
+          "sim_score": 0.4289266765117645,
+          "sim_norm": 0.5561574720655549,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.5561574720655549
+        },
+        {
+          "id": "src/flask/json/provider.py",
+          "sim_score": 0.40861162543296814,
+          "sim_norm": 0.5298164490619272,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.5298164490619272
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-05",
+      "repo": "flask",
+      "question": "How does Flask dispatch template loading through its Jinja environment?",
+      "expected_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, render_template, render_template_string, stream_template, stream_template_string, __init__, __init__, get_source; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sansio/scaffold.py; Matching code: \"\"\"Works like a regular Jinja environment but has some additional\n- src/flask/sansio/app.py — Classes: App; Functions: create_jinja_environment, jinja_env, create_global_jinja_loader, select_jinja_autoescape, template_filter, template_filter, template_filter, add_template_filter; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/sansio/scaffold.py, src/flask/testing.py; Matching code: from ..templating import DispatchingJinjaLoader\n- src/flask/app.py — Classes: Flask; Functions: create_jinja_environment, update_template_context, dispatch_request, full_dispatch_request, _make_timedelta, remove_ctx, add_ctx, __init_subclass__; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .templating import Environment\n- src/flask/sansio/scaffold.py — Classes: Scaffold; Functions: jinja_loader, setupmethod, __init__, __repr__, _check_setup_finished, static_folder, static_folder, has_static_folder; Imports: src/flask/helpers.py, src/flask/templating.py; Matching code: from ..templating import _default_template_ctx_processor\n- src/flask/views.py — Classes: View, MethodView; Functions: dispatch_request, dispatch_request, as_view, __init_subclass__; Matching code: arguments and calls its ``dispatch_request`` method with any URL",
+      "retrieved_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/views.py"
+      ],
+      "cited_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/views.py"
+      ],
+      "entry_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/views.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 30.566600000383914,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-05",
+      "repo": "flask",
+      "question": "How does Flask dispatch template loading through its Jinja environment?",
+      "expected_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, render_template, render_template_string, stream_template, stream_template_string, __init__, __init__, get_source; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sansio/scaffold.py; Matching code: \"\"\"Works like a regular Jinja environment but has some additional\n- src/flask/sansio/app.py — Classes: App; Functions: create_jinja_environment, jinja_env, create_global_jinja_loader, select_jinja_autoescape, template_filter, template_filter, template_filter, add_template_filter; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/sansio/scaffold.py, src/flask/testing.py; Matching code: from ..templating import DispatchingJinjaLoader\n- src/flask/app.py — Classes: Flask; Functions: create_jinja_environment, update_template_context, dispatch_request, full_dispatch_request, _make_timedelta, remove_ctx, add_ctx, __init_subclass__; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .templating import Environment\n- src/flask/ctx.py — Classes: _AppCtxGlobals, AppContext; Functions: __getattr__, __setattr__, __delattr__, get, pop, setdefault, __contains__, __iter__; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: from _typeshed.wsgi import WSGIEnvironment\n- src/flask/helpers.py — Classes: _CollectErrors; Functions: get_template_attribute, get_debug_flag, get_load_dotenv, stream_with_context, stream_with_context, stream_with_context, make_response, url_for; Imports: src/flask/wrappers.py; Matching code: :envvar:`FLASK_DEBUG` environment variable. The default is ``False``.",
+      "retrieved_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py",
+        "src/flask/helpers.py"
+      ],
+      "cited_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py",
+        "src/flask/helpers.py"
+      ],
+      "entry_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/app.py",
+        "src/flask/ctx.py",
+        "src/flask/helpers.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 30.194200000551064,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-05",
+      "repo": "flask",
+      "question": "How does Flask dispatch template loading through its Jinja environment?",
+      "expected_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/flask/templating.py — Classes: Environment, DispatchingJinjaLoader; Functions: _default_template_ctx_processor, render_template, render_template_string, stream_template, stream_template_string, __init__, __init__, get_source; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sansio/scaffold.py; Matching code: \"\"\"Works like a regular Jinja environment but has some additional\n- src/flask/app.py — Classes: Flask; Functions: create_jinja_environment, update_template_context, dispatch_request, full_dispatch_request, _make_timedelta, remove_ctx, add_ctx, __init_subclass__; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .templating import Environment\n- src/flask/sansio/scaffold.py — Classes: Scaffold; Functions: jinja_loader, setupmethod, __init__, __repr__, _check_setup_finished, static_folder, static_folder, has_static_folder; Imports: src/flask/helpers.py, src/flask/templating.py; Matching code: from ..templating import _default_template_ctx_processor\n- src/flask/sansio/app.py — Classes: App; Functions: create_jinja_environment, jinja_env, create_global_jinja_loader, select_jinja_autoescape, template_filter, template_filter, template_filter, add_template_filter; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/sansio/scaffold.py, src/flask/testing.py; Matching code: from ..templating import DispatchingJinjaLoader\n- src/flask/json/provider.py — Classes: JSONProvider, DefaultJSONProvider; Functions: __init__, dumps, dump, loads, load, _prepare_response_obj, response, _default; Imports: src/flask/sansio/app.py; Matching code: To use a different provider, either subclass ``Flask`` and set",
+      "retrieved_nodes": [
+        "src/flask/templating.py",
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sansio/app.py",
+        "src/flask/json/provider.py"
+      ],
+      "cited_nodes": [
+        "src/flask/templating.py",
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/sansio/app.py",
+        "src/flask/json/provider.py"
+      ],
+      "entry_nodes": [
+        "src/flask/templating.py",
+        "src/flask/sansio/app.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/app.py",
+        "src/flask/sansio/scaffold.py",
+        "src/flask/json/provider.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 27.37429999979213,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/flask/templating.py",
+          "sim_score": 0.6721973419189453,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/flask/app.py",
+          "sim_score": 0.5700403451919556,
+          "sim_norm": 0.8480252890685962,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.9280252890685962
+        },
+        {
+          "id": "src/flask/sansio/scaffold.py",
+          "sim_score": 0.5691936612129211,
+          "sim_norm": 0.8467657125629566,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.9267657125629566
+        },
+        {
+          "id": "src/flask/sansio/app.py",
+          "sim_score": 0.5761988162994385,
+          "sim_norm": 0.8571869901397461,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8571869901397461
+        },
+        {
+          "id": "src/flask/json/provider.py",
+          "sim_score": 0.4717589318752289,
+          "sim_norm": 0.7018161222245868,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.7818161222245867
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-06",
+      "repo": "flask",
+      "question": "Where does the Flask CLI locate an application and group commands?",
+      "expected_nodes": [
+        "src/flask/cli.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/flask/cli.py — Classes: FlaskGroup, AppGroup, NoAppException, ScriptInfo, CertParamType, SeparatedPathType; Functions: locate_app, locate_app, locate_app, group, _load_plugin_commands, list_commands, find_best_app, _called_with_wrong_args; Imports: src/flask/helpers.py, src/flask/app.py; Matching code: application in the module or raises an exception.\n- src/flask/app.py — Classes: Flask; Functions: test_cli_runner, _make_timedelta, remove_ctx, add_ctx, __init_subclass__, __init__, get_send_file_max_age, send_static_file; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .testing import FlaskCliRunner\n- src/flask/ctx.py — Classes: _AppCtxGlobals, AppContext; Functions: __getattr__, __setattr__, __delattr__, get, pop, setdefault, __contains__, __iter__; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: Return an iterator over the attribute names.\n- src/flask/testing.py — Classes: FlaskCliRunner, FlaskClient, EnvironBuilder; Functions: __init__, json_dumps, _get_werkzeug_version, __init__, session_transaction, _copy_environ, _request_from_builder_args, open; Imports: src/flask/cli.py, src/flask/sessions.py, src/flask/app.py; Matching code: :param app: The Flask application to configure the environment from.\n- src/flask/sansio/app.py — Classes: App; Functions: _make_timedelta, __init__, _check_setup_finished, name, logger, jinja_env, create_jinja_environment, make_config; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/sansio/scaffold.py, src/flask/testing.py; Matching code: \"\"\"The flask object implements a WSGI application and acts as the central",
+      "retrieved_nodes": [
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py"
+      ],
+      "cited_nodes": [
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py"
+      ],
+      "entry_nodes": [
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/ctx.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 26.99930000017048,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-06",
+      "repo": "flask",
+      "question": "Where does the Flask CLI locate an application and group commands?",
+      "expected_nodes": [
+        "src/flask/cli.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/flask/cli.py — Classes: FlaskGroup, AppGroup, NoAppException, ScriptInfo, CertParamType, SeparatedPathType; Functions: locate_app, locate_app, locate_app, group, _load_plugin_commands, list_commands, find_best_app, _called_with_wrong_args; Imports: src/flask/helpers.py, src/flask/app.py; Matching code: application in the module or raises an exception.\n- src/flask/app.py — Classes: Flask; Functions: test_cli_runner, _make_timedelta, remove_ctx, add_ctx, __init_subclass__, __init__, get_send_file_max_age, send_static_file; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .testing import FlaskCliRunner\n- src/flask/helpers.py — Classes: _CollectErrors; Functions: get_debug_flag, get_load_dotenv, stream_with_context, stream_with_context, stream_with_context, make_response, url_for, redirect; Imports: src/flask/wrappers.py; Matching code: :envvar:`FLASK_DEBUG` environment variable. The default is ``False``.\n- src/flask/testing.py — Classes: FlaskCliRunner, FlaskClient, EnvironBuilder; Functions: __init__, json_dumps, _get_werkzeug_version, __init__, session_transaction, _copy_environ, _request_from_builder_args, open; Imports: src/flask/cli.py, src/flask/sessions.py, src/flask/app.py; Matching code: :param app: The Flask application to configure the environment from.\n- src/flask/sansio/app.py — Classes: App; Functions: _make_timedelta, __init__, _check_setup_finished, name, logger, jinja_env, create_jinja_environment, make_config; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/sansio/scaffold.py, src/flask/testing.py; Matching code: \"\"\"The flask object implements a WSGI application and acts as the central",
+      "retrieved_nodes": [
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/helpers.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py"
+      ],
+      "cited_nodes": [
+        "src/flask/cli.py",
+        "src/flask/app.py",
+        "src/flask/helpers.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py"
+      ],
+      "entry_nodes": [
+        "src/flask/cli.py",
+        "src/flask/app.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/helpers.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 27.172199999768054,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "flask-06",
+      "repo": "flask",
+      "question": "Where does the Flask CLI locate an application and group commands?",
+      "expected_nodes": [
+        "src/flask/cli.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/flask/cli.py — Classes: FlaskGroup, AppGroup, NoAppException, ScriptInfo, CertParamType, SeparatedPathType; Functions: locate_app, locate_app, locate_app, group, _load_plugin_commands, list_commands, find_best_app, _called_with_wrong_args; Imports: src/flask/helpers.py, src/flask/app.py; Matching code: application in the module or raises an exception.\n- src/flask/ctx.py — Classes: _AppCtxGlobals, AppContext; Functions: __getattr__, __setattr__, __delattr__, get, pop, setdefault, __contains__, __iter__; Imports: src/flask/helpers.py, src/flask/app.py, src/flask/sessions.py, src/flask/wrappers.py; Matching code: Return an iterator over the attribute names.\n- src/flask/testing.py — Classes: FlaskCliRunner, FlaskClient, EnvironBuilder; Functions: __init__, json_dumps, _get_werkzeug_version, __init__, session_transaction, _copy_environ, _request_from_builder_args, open; Imports: src/flask/cli.py, src/flask/sessions.py, src/flask/app.py; Matching code: :param app: The Flask application to configure the environment from.\n- src/flask/sansio/app.py — Classes: App; Functions: _make_timedelta, __init__, _check_setup_finished, name, logger, jinja_env, create_jinja_environment, make_config; Imports: src/flask/ctx.py, src/flask/helpers.py, src/flask/json/provider.py, src/flask/templating.py, src/flask/sansio/scaffold.py, src/flask/testing.py; Matching code: \"\"\"The flask object implements a WSGI application and acts as the central\n- src/flask/app.py — Classes: Flask; Functions: test_cli_runner, _make_timedelta, remove_ctx, add_ctx, __init_subclass__, __init__, get_send_file_max_age, send_static_file; Imports: src/flask/cli.py, src/flask/ctx.py, src/flask/helpers.py, src/flask/sansio/app.py, src/flask/sessions.py, src/flask/templating.py, src/flask/wrappers.py, src/flask/testing.py; Matching code: from .testing import FlaskCliRunner",
+      "retrieved_nodes": [
+        "src/flask/cli.py",
+        "src/flask/ctx.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py"
+      ],
+      "cited_nodes": [
+        "src/flask/cli.py",
+        "src/flask/ctx.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py",
+        "src/flask/app.py"
+      ],
+      "entry_nodes": [
+        "src/flask/cli.py",
+        "src/flask/app.py"
+      ],
+      "expanded_nodes": [
+        "src/flask/ctx.py",
+        "src/flask/testing.py",
+        "src/flask/sansio/app.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 22.976100000960287,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/flask/cli.py",
+          "sim_score": 0.6661319732666016,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/flask/ctx.py",
+          "sim_score": 0.540512204170227,
+          "sim_norm": 0.8114190969090467,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8914190969090466
+        },
+        {
+          "id": "src/flask/testing.py",
+          "sim_score": 0.5115715861320496,
+          "sim_norm": 0.7679733246002091,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.847973324600209
+        },
+        {
+          "id": "src/flask/sansio/app.py",
+          "sim_score": 0.5049993991851807,
+          "sim_norm": 0.7581071310970808,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8381071310970808
+        },
+        {
+          "id": "src/flask/app.py",
+          "sim_score": 0.5425116419792175,
+          "sim_norm": 0.8144206609972942,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8144206609972942
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-01",
+      "repo": "click",
+      "question": "How do Click command decorators create Command and Group objects?",
+      "expected_nodes": [
+        "src/click/decorators.py",
+        "src/click/core.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/decorators.py, src/click/core.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: from .decorators import command as command\n- src/click/decorators.py — Functions: command, command, command, command, command, group, group, group; Imports: src/click/core.py, src/click/utils.py; Matching code: from .core import Command\n- src/click/core.py — Classes: Command, Group, CommandCollection, ParameterSource, Context, _OptTables, Parameter, Option; Functions: _outside_click_stacklevel, command_path, add_command, command, command, command, group, group; Imports: src/click/decorators.py, src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py; Matching code: multi = t.cast(Group, ctx.command)\n- src/click/parser.py — No structural details available.\n- src/click/_parser.py — No structural details available.",
+      "retrieved_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_parser.py"
+      ],
+      "cited_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_parser.py"
+      ],
+      "entry_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_parser.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 28.17219999997178,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-01",
+      "repo": "click",
+      "question": "How do Click command decorators create Command and Group objects?",
+      "expected_nodes": [
+        "src/click/decorators.py",
+        "src/click/core.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/decorators.py, src/click/core.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: from .decorators import command as command\n- src/click/decorators.py — Functions: command, command, command, command, command, group, group, group; Imports: src/click/core.py, src/click/utils.py; Matching code: from .core import Command\n- src/click/core.py — Classes: Command, Group, CommandCollection, ParameterSource, Context, _OptTables, Parameter, Option; Functions: _outside_click_stacklevel, command_path, add_command, command, command, command, group, group; Imports: src/click/decorators.py, src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py; Matching code: multi = t.cast(Group, ctx.command)\n- src/click/utils.py — Classes: _LazyFile, _KeepOpenFile, _PacifyFlushWrapper; Functions: _posixify, _safecall, make_str, _make_default_short_help, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: # Consider only the first paragraph and collapse newlines, tabs and spaces.\n- src/click/types.py — Classes: ParamTypeInfoDict, ParamType, CompositeParamType, FuncParamTypeInfoDict, FuncParamType, UnprocessedParamType, StringParamType, ChoiceInfoDict; Functions: to_info_dict, __call__, __call__, __call__, get_metavar, get_missing_message, convert, split_envvar_value; Imports: src/click/_compat.py, src/click/utils.py, src/click/core.py, src/click/shell_completion.py; Matching code: \"\"\"Represents the type of a parameter. Validates and converts values",
+      "retrieved_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py",
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "cited_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py",
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "entry_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "expanded_nodes": [
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 29.415599999992992,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-01",
+      "repo": "click",
+      "question": "How do Click command decorators create Command and Group objects?",
+      "expected_nodes": [
+        "src/click/decorators.py",
+        "src/click/core.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/decorators.py, src/click/core.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: from .decorators import command as command\n- src/click/decorators.py — Functions: command, command, command, command, command, group, group, group; Imports: src/click/core.py, src/click/utils.py; Matching code: from .core import Command\n- src/click/core.py — Classes: Command, Group, CommandCollection, ParameterSource, Context, _OptTables, Parameter, Option; Functions: _outside_click_stacklevel, command_path, add_command, command, command, command, group, group; Imports: src/click/decorators.py, src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py; Matching code: multi = t.cast(Group, ctx.command)\n- src/click/parser.py — No structural details available.\n- src/click/_termui_impl.py — Classes: ProgressBar, _PagerWriter, Editor; Functions: _resolve_pager_command, __init__, __enter__, __exit__, __iter__, __next__, render_finish, pct; Imports: src/click/types.py, src/click/_compat.py, src/click/utils.py; Matching code: import time of Click down, some infrequently used functionality is",
+      "retrieved_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_termui_impl.py"
+      ],
+      "cited_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_termui_impl.py"
+      ],
+      "entry_nodes": [
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "expanded_nodes": [
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_termui_impl.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 24.01079999981448,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/click/__init__.py",
+          "sim_score": 0.5699499249458313,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/click/decorators.py",
+          "sim_score": 0.5233562588691711,
+          "sim_norm": 0.918249544324287,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.918249544324287
+        },
+        {
+          "id": "src/click/core.py",
+          "sim_score": 0.38156089186668396,
+          "sim_norm": 0.6694638865036221,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.7494638865036221
+        },
+        {
+          "id": "src/click/parser.py",
+          "sim_score": 0.3612149953842163,
+          "sim_norm": 0.633766195194335,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.7137661951943349
+        },
+        {
+          "id": "src/click/_termui_impl.py",
+          "sim_score": 0.3096889853477478,
+          "sim_norm": 0.5433617442395154,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.6233617442395154
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-02",
+      "repo": "click",
+      "question": "Where are Click parameter types defined and used by the core parameter classes?",
+      "expected_nodes": [
+        "src/click/types.py",
+        "src/click/core.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/core.py, src/click/types.py, src/click/decorators.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/utils.py; Matching code: Click is a simple Python module inspired by the stdlib optparse to make\n- src/click/_parser.py — No structural details available.\n- src/click/parser.py — No structural details available.\n- src/click/decorators.py — Functions: pass_context, pass_obj, make_pass_decorator, pass_meta_key, command, command, command, command; Imports: src/click/core.py, src/click/utils.py; Matching code: from .core import Parameter\n- src/click/types.py — Classes: UUIDParameterType, ParamTypeInfoDict, ParamType, CompositeParamType, FuncParamTypeInfoDict, FuncParamType, UnprocessedParamType, StringParamType; Functions: to_info_dict, __call__, __call__, __call__, get_metavar, get_missing_message, convert, split_envvar_value; Imports: src/click/core.py, src/click/_compat.py, src/click/utils.py, src/click/shell_completion.py; Matching code: \"\"\"Represents the type of a parameter. Validates and converts values",
+      "retrieved_nodes": [
+        "src/click/__init__.py",
+        "src/click/_parser.py",
+        "src/click/parser.py",
+        "src/click/decorators.py",
+        "src/click/types.py"
+      ],
+      "cited_nodes": [
+        "src/click/__init__.py",
+        "src/click/_parser.py",
+        "src/click/parser.py",
+        "src/click/decorators.py",
+        "src/click/types.py"
+      ],
+      "entry_nodes": [
+        "src/click/__init__.py",
+        "src/click/_parser.py",
+        "src/click/parser.py",
+        "src/click/decorators.py",
+        "src/click/types.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 25.72419999887643,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/click/core.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/click/core.py"
+        ]
+      }
+    },
+    {
+      "id": "click-02",
+      "repo": "click",
+      "question": "Where are Click parameter types defined and used by the core parameter classes?",
+      "expected_nodes": [
+        "src/click/types.py",
+        "src/click/core.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/core.py, src/click/types.py, src/click/decorators.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/utils.py; Matching code: Click is a simple Python module inspired by the stdlib optparse to make\n- src/click/_parser.py — No structural details available.\n- src/click/core.py — Classes: ParameterSource, Parameter, Context, _OptTables, Command, Group, CommandCollection, Option; Functions: _outside_click_stacklevel, set_parameter_source, get_parameter_source, _complete_visible_commands, _check_nested_chain, _echo_aborted, _format_deprecated_label, _format_deprecated_suffix; Imports: src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/shell_completion.py; Matching code: # Reserved storage name of the automatic help option. No user parameter is\n- src/click/utils.py — Classes: _LazyFile, _KeepOpenFile, _PacifyFlushWrapper; Functions: _posixify, _safecall, make_str, _make_default_short_help, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: # Consider only the first paragraph and collapse newlines, tabs and spaces.\n- src/click/types.py — Classes: UUIDParameterType, ParamTypeInfoDict, ParamType, CompositeParamType, FuncParamTypeInfoDict, FuncParamType, UnprocessedParamType, StringParamType; Functions: to_info_dict, __call__, __call__, __call__, get_metavar, get_missing_message, convert, split_envvar_value; Imports: src/click/core.py, src/click/_compat.py, src/click/utils.py, src/click/shell_completion.py; Matching code: \"\"\"Represents the type of a parameter. Validates and converts values",
+      "retrieved_nodes": [
+        "src/click/__init__.py",
+        "src/click/_parser.py",
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "cited_nodes": [
+        "src/click/__init__.py",
+        "src/click/_parser.py",
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "entry_nodes": [
+        "src/click/__init__.py",
+        "src/click/_parser.py"
+      ],
+      "expanded_nodes": [
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 24.636699999973644,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/click/core.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/click/core.py"
+        ]
+      }
+    },
+    {
+      "id": "click-02",
+      "repo": "click",
+      "question": "Where are Click parameter types defined and used by the core parameter classes?",
+      "expected_nodes": [
+        "src/click/types.py",
+        "src/click/core.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/core.py, src/click/types.py, src/click/decorators.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/utils.py; Matching code: Click is a simple Python module inspired by the stdlib optparse to make\n- src/click/parser.py — No structural details available.\n- src/click/_parser.py — No structural details available.\n- src/click/decorators.py — Functions: pass_context, pass_obj, make_pass_decorator, pass_meta_key, command, command, command, command; Imports: src/click/core.py, src/click/utils.py; Matching code: from .core import Parameter\n- src/click/types.py — Classes: UUIDParameterType, ParamTypeInfoDict, ParamType, CompositeParamType, FuncParamTypeInfoDict, FuncParamType, UnprocessedParamType, StringParamType; Functions: to_info_dict, __call__, __call__, __call__, get_metavar, get_missing_message, convert, split_envvar_value; Imports: src/click/core.py, src/click/_compat.py, src/click/utils.py, src/click/shell_completion.py; Matching code: \"\"\"Represents the type of a parameter. Validates and converts values",
+      "retrieved_nodes": [
+        "src/click/__init__.py",
+        "src/click/parser.py",
+        "src/click/_parser.py",
+        "src/click/decorators.py",
+        "src/click/types.py"
+      ],
+      "cited_nodes": [
+        "src/click/__init__.py",
+        "src/click/parser.py",
+        "src/click/_parser.py",
+        "src/click/decorators.py",
+        "src/click/types.py"
+      ],
+      "entry_nodes": [
+        "src/click/__init__.py",
+        "src/click/_parser.py"
+      ],
+      "expanded_nodes": [
+        "src/click/parser.py",
+        "src/click/decorators.py",
+        "src/click/types.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 25.184899999658228,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/click/__init__.py",
+          "sim_score": 0.4239291250705719,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/click/parser.py",
+          "sim_score": 0.35319429636001587,
+          "sim_norm": 0.8331446826193394,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.9131446826193393
+        },
+        {
+          "id": "src/click/_parser.py",
+          "sim_score": 0.3551940321922302,
+          "sim_norm": 0.8378618292222804,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8378618292222804
+        },
+        {
+          "id": "src/click/decorators.py",
+          "sim_score": 0.31413745880126953,
+          "sim_norm": 0.7410140993473254,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8210140993473254
+        },
+        {
+          "id": "src/click/types.py",
+          "sim_score": 0.2610488831996918,
+          "sim_norm": 0.6157842614758651,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.695784261475865
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/click/core.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/click/core.py"
+        ]
+      }
+    },
+    {
+      "id": "click-03",
+      "repo": "click",
+      "question": "How does HelpFormatter format usage and help tables for Click commands?",
+      "expected_nodes": [
+        "src/click/formatting.py",
+        "src/click/core.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/click/formatting.py — Classes: HelpFormatter; Functions: write_usage, measure_table, iter_rows, wrap_text, __init__, write, indent, dedent; Imports: src/click/_base_utils.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: :param width: the maximum width for the text. A word wider than that is not cut, and\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/core.py, src/click/decorators.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: around a simple API that does not come with too much magic and is\n- src/click/core.py — Classes: _OptTables, ParameterSource, Context, Command, Group, CommandCollection, Parameter, Option; Functions: format_usage, format_help, format_help_text, format_commands, _complete_visible_commands, _outside_click_stacklevel, _format_deprecated_label, _format_deprecated_suffix; Imports: src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/shell_completion.py; Matching code: from .formatting import HelpFormatter\n- src/click/parser.py — No structural details available.\n- src/click/_parser.py — No structural details available.",
+      "retrieved_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_parser.py"
+      ],
+      "cited_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_parser.py"
+      ],
+      "entry_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_parser.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 22.60000000023865,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-03",
+      "repo": "click",
+      "question": "How does HelpFormatter format usage and help tables for Click commands?",
+      "expected_nodes": [
+        "src/click/formatting.py",
+        "src/click/core.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/click/formatting.py — Classes: HelpFormatter; Functions: write_usage, measure_table, iter_rows, wrap_text, __init__, write, indent, dedent; Imports: src/click/_base_utils.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: :param width: the maximum width for the text. A word wider than that is not cut, and\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/core.py, src/click/decorators.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: around a simple API that does not come with too much magic and is\n- src/click/core.py — Classes: _OptTables, ParameterSource, Context, Command, Group, CommandCollection, Parameter, Option; Functions: format_usage, format_help, format_help_text, format_commands, _complete_visible_commands, _outside_click_stacklevel, _format_deprecated_label, _format_deprecated_suffix; Imports: src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/shell_completion.py; Matching code: from .formatting import HelpFormatter\n- src/click/testing.py — Classes: EchoingStdin, _FDCapture, BytesIOCopy, StreamMixer, _NamedTextIOWrapper, Result, CliRunner; Functions: __init__, __getattr__, _echo, read, read1, readline, readlines, __iter__; Imports: src/click/types.py, src/click/__init__.py, src/click/_compat.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/core.py; Matching code: # Translation table for EchoingStdin to print the bytes that end `<stdin>` in a\n- src/click/utils.py — Classes: _LazyFile, _KeepOpenFile, _PacifyFlushWrapper; Functions: _make_default_short_help, format_filename, _posixify, _safecall, make_str, __init__, __getattr__, __repr__; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: def _make_default_short_help(help: str, max_length: int = 45) -> str:",
+      "retrieved_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/testing.py",
+        "src/click/utils.py"
+      ],
+      "cited_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/testing.py",
+        "src/click/utils.py"
+      ],
+      "entry_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py"
+      ],
+      "expanded_nodes": [
+        "src/click/core.py",
+        "src/click/testing.py",
+        "src/click/utils.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 25.58159999898635,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-03",
+      "repo": "click",
+      "question": "How does HelpFormatter format usage and help tables for Click commands?",
+      "expected_nodes": [
+        "src/click/formatting.py",
+        "src/click/core.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/click/formatting.py — Classes: HelpFormatter; Functions: write_usage, measure_table, iter_rows, wrap_text, __init__, write, indent, dedent; Imports: src/click/_base_utils.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: :param width: the maximum width for the text. A word wider than that is not cut, and\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/core.py, src/click/decorators.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: around a simple API that does not come with too much magic and is\n- src/click/core.py — Classes: _OptTables, ParameterSource, Context, Command, Group, CommandCollection, Parameter, Option; Functions: format_usage, format_help, format_help_text, format_commands, _complete_visible_commands, _outside_click_stacklevel, _format_deprecated_label, _format_deprecated_suffix; Imports: src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/shell_completion.py; Matching code: from .formatting import HelpFormatter\n- src/click/parser.py — No structural details available.\n- src/click/_textwrap.py — Classes: TextWrapper; Functions: _wrap_chunks, extra_indent, indent_only; Imports: src/click/_compat.py; Matching code: width budget. Without this, styled help text (a styled ``Usage:`` prefix,",
+      "retrieved_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_textwrap.py"
+      ],
+      "cited_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_textwrap.py"
+      ],
+      "entry_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py"
+      ],
+      "expanded_nodes": [
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/_textwrap.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 29.634699998496217,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/click/formatting.py",
+          "sim_score": 0.4496077001094818,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/click/__init__.py",
+          "sim_score": 0.39114266633987427,
+          "sim_norm": 0.8699643405676304,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8699643405676304
+        },
+        {
+          "id": "src/click/core.py",
+          "sim_score": 0.35301724076271057,
+          "sim_norm": 0.7851672484184524,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8651672484184524
+        },
+        {
+          "id": "src/click/parser.py",
+          "sim_score": 0.3144574761390686,
+          "sim_norm": 0.699404116216196,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.779404116216196
+        },
+        {
+          "id": "src/click/_textwrap.py",
+          "sim_score": 0.2959708571434021,
+          "sim_norm": 0.6582868956010577,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.7382868956010576
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-04",
+      "repo": "click",
+      "question": "Where does shell completion connect to Click commands and completion items?",
+      "expected_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/core.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/click/shell_completion.py — Classes: CompletionItem, ShellComplete, PowerShellComplete, _SourceVarsDict, BashComplete, ZshComplete, FishComplete; Functions: shell_complete, get_completion_args, format_completion, get_completion_args, format_completion, get_completion_args, format_completion, get_completion_args; Imports: src/click/core.py, src/click/utils.py; Matching code: and ``help`` if a shell supports showing a help string next to the\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/shell_completion.py, src/click/core.py, src/click/decorators.py, src/click/formatting.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: Click is a simple Python module inspired by the stdlib optparse to make\n- src/click/termui.py — Functions: _mask_hidden_input, hidden_prompt_func, _readline_prompt, _build_prompt, _format_default, prompt, prompt, prompt; Imports: src/click/core.py, src/click/__init__.py, src/click/_compat.py, src/click/types.py, src/click/utils.py, src/click/_termui_impl.py; Matching code: match inside ``\"10\"``, and ``\"ent\"`` does not match inside\n- src/click/_termui_impl.py — Classes: ProgressBar, _PagerWriter, Editor; Functions: _translate_ch_to_exc, __init__, __enter__, __exit__, __iter__, __next__, render_finish, pct; Imports: src/click/types.py, src/click/_compat.py, src/click/utils.py; Matching code: This module contains implementations for the termui module. To keep the\n- src/click/parser.py — No structural details available.",
+      "retrieved_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py",
+        "src/click/termui.py",
+        "src/click/_termui_impl.py",
+        "src/click/parser.py"
+      ],
+      "cited_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py",
+        "src/click/termui.py",
+        "src/click/_termui_impl.py",
+        "src/click/parser.py"
+      ],
+      "entry_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py",
+        "src/click/termui.py",
+        "src/click/_termui_impl.py",
+        "src/click/parser.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 24.846800000887015,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/click/core.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/click/core.py"
+        ]
+      }
+    },
+    {
+      "id": "click-04",
+      "repo": "click",
+      "question": "Where does shell completion connect to Click commands and completion items?",
+      "expected_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/core.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/click/shell_completion.py — Classes: CompletionItem, ShellComplete, PowerShellComplete, _SourceVarsDict, BashComplete, ZshComplete, FishComplete; Functions: shell_complete, get_completion_args, format_completion, get_completion_args, format_completion, get_completion_args, format_completion, get_completion_args; Imports: src/click/core.py, src/click/utils.py; Matching code: and ``help`` if a shell supports showing a help string next to the\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/shell_completion.py, src/click/core.py, src/click/decorators.py, src/click/formatting.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: Click is a simple Python module inspired by the stdlib optparse to make\n- src/click/core.py — Classes: ParameterSource, Context, _OptTables, Command, Group, CommandCollection, Parameter, Option; Functions: _main_shell_completion, _complete_visible_commands, _outside_click_stacklevel, to_info_dict, to_info_dict, shell_complete, to_info_dict, list_commands; Imports: src/click/shell_completion.py, src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py; Matching code: from .shell_completion import CompletionItem\n- src/click/utils.py — Classes: _LazyFile, _KeepOpenFile, _PacifyFlushWrapper; Functions: _posixify, _safecall, make_str, _make_default_short_help, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: # Consider only the first paragraph and collapse newlines, tabs and spaces.\n- src/click/types.py — Classes: ParamTypeInfoDict, ParamType, CompositeParamType, FuncParamTypeInfoDict, FuncParamType, UnprocessedParamType, StringParamType, ChoiceInfoDict; Functions: to_info_dict, shell_complete, to_info_dict, to_info_dict, shell_complete, to_info_dict, _try_to_convert_date, to_info_dict; Imports: src/click/shell_completion.py, src/click/_compat.py, src/click/utils.py, src/click/core.py; Matching code: from .shell_completion import CompletionItem",
+      "retrieved_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "cited_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py",
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "entry_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py"
+      ],
+      "expanded_nodes": [
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 25.788000000829925,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/click/core.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/click/core.py"
+        ]
+      }
+    },
+    {
+      "id": "click-04",
+      "repo": "click",
+      "question": "Where does shell completion connect to Click commands and completion items?",
+      "expected_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/core.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/click/shell_completion.py — Classes: CompletionItem, ShellComplete, PowerShellComplete, _SourceVarsDict, BashComplete, ZshComplete, FishComplete; Functions: shell_complete, get_completion_args, format_completion, get_completion_args, format_completion, get_completion_args, format_completion, get_completion_args; Imports: src/click/core.py, src/click/utils.py; Matching code: and ``help`` if a shell supports showing a help string next to the\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/shell_completion.py, src/click/core.py, src/click/decorators.py, src/click/formatting.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: Click is a simple Python module inspired by the stdlib optparse to make\n- src/click/termui.py — Functions: _mask_hidden_input, hidden_prompt_func, _readline_prompt, _build_prompt, _format_default, prompt, prompt, prompt; Imports: src/click/core.py, src/click/__init__.py, src/click/_compat.py, src/click/types.py, src/click/utils.py, src/click/_termui_impl.py; Matching code: match inside ``\"10\"``, and ``\"ent\"`` does not match inside\n- src/click/_termui_impl.py — Classes: ProgressBar, _PagerWriter, Editor; Functions: _translate_ch_to_exc, __init__, __enter__, __exit__, __iter__, __next__, render_finish, pct; Imports: src/click/types.py, src/click/_compat.py, src/click/utils.py; Matching code: This module contains implementations for the termui module. To keep the\n- src/click/parser.py — No structural details available.",
+      "retrieved_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py",
+        "src/click/termui.py",
+        "src/click/_termui_impl.py",
+        "src/click/parser.py"
+      ],
+      "cited_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py",
+        "src/click/termui.py",
+        "src/click/_termui_impl.py",
+        "src/click/parser.py"
+      ],
+      "entry_nodes": [
+        "src/click/shell_completion.py",
+        "src/click/__init__.py"
+      ],
+      "expanded_nodes": [
+        "src/click/termui.py",
+        "src/click/_termui_impl.py",
+        "src/click/parser.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 22.117999998954474,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/click/shell_completion.py",
+          "sim_score": 0.6174277067184448,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/click/__init__.py",
+          "sim_score": 0.4636639356613159,
+          "sim_norm": 0.7509606883786198,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.7509606883786198
+        },
+        {
+          "id": "src/click/termui.py",
+          "sim_score": 0.34213101863861084,
+          "sim_norm": 0.554123203276699,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.6341232032766989
+        },
+        {
+          "id": "src/click/_termui_impl.py",
+          "sim_score": 0.2899031639099121,
+          "sim_norm": 0.4695337782146401,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.5495337782146401
+        },
+        {
+          "id": "src/click/parser.py",
+          "sim_score": 0.28672271966934204,
+          "sim_norm": 0.4643826581629117,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.5443826581629116
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [
+          "src/click/core.py"
+        ],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": [
+          "src/click/core.py"
+        ]
+      }
+    },
+    {
+      "id": "click-05",
+      "repo": "click",
+      "question": "How does CliRunner capture command output for tests?",
+      "expected_nodes": [
+        "src/click/testing.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/click/testing.py — Classes: CliRunner, _FDCapture, EchoingStdin, BytesIOCopy, StreamMixer, _NamedTextIOWrapper, Result; Functions: output, __init__, __getattr__, _echo, read, read1, readline, readlines; Imports: src/click/types.py, src/click/__init__.py, src/click/_compat.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/core.py; Matching code: from .core import Command\n- src/click/_compat.py — Classes: _NonClosingTextIOWrapper, _FixupStream, _AtomicFile; Functions: _is_jupyter_kernel_output, _make_text_stream, is_ascii_encoding, get_best_encoding, __init__, __del__, isatty, __init__; Imports: src/click/core.py, src/click/types.py, src/click/_winconsole.py\n- src/click/_winconsole.py — Classes: _WindowsConsoleRawIOBase, _WindowsConsoleReader, _WindowsConsoleWriter, ConsoleStream; Functions: __init__, isatty, readable, readinto, writable, _get_error_message, write, __init__; Imports: src/click/_compat.py; Matching code: # on Windows for some reason does not have `Sized` implemented.\n- src/click/core.py — Classes: Command, CommandCollection, ParameterSource, Context, _OptTables, Group, Parameter, Option; Functions: iter_params_for_processing, command_path, add_command, command, command, command, get_command, resolve_command; Imports: src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/shell_completion.py; Matching code: from .exceptions import NoSuchCommand\n- src/click/utils.py — Classes: _LazyFile, _KeepOpenFile, _PacifyFlushWrapper; Functions: _posixify, _safecall, make_str, _make_default_short_help, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: # does not start in lowercase. A lowercase word continues the sentence, so",
+      "retrieved_nodes": [
+        "src/click/testing.py",
+        "src/click/_compat.py",
+        "src/click/_winconsole.py",
+        "src/click/core.py",
+        "src/click/utils.py"
+      ],
+      "cited_nodes": [
+        "src/click/testing.py",
+        "src/click/_compat.py",
+        "src/click/_winconsole.py",
+        "src/click/core.py",
+        "src/click/utils.py"
+      ],
+      "entry_nodes": [
+        "src/click/testing.py",
+        "src/click/_compat.py",
+        "src/click/_winconsole.py",
+        "src/click/core.py",
+        "src/click/utils.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 25.26190000025963,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-05",
+      "repo": "click",
+      "question": "How does CliRunner capture command output for tests?",
+      "expected_nodes": [
+        "src/click/testing.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/click/testing.py — Classes: CliRunner, _FDCapture, EchoingStdin, BytesIOCopy, StreamMixer, _NamedTextIOWrapper, Result; Functions: output, __init__, __getattr__, _echo, read, read1, readline, readlines; Imports: src/click/types.py, src/click/__init__.py, src/click/_compat.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/core.py; Matching code: from .core import Command\n- src/click/_compat.py — Classes: _NonClosingTextIOWrapper, _FixupStream, _AtomicFile; Functions: _is_jupyter_kernel_output, _make_text_stream, is_ascii_encoding, get_best_encoding, __init__, __del__, isatty, __init__; Imports: src/click/core.py, src/click/types.py, src/click/_winconsole.py\n- src/click/core.py — Classes: Command, CommandCollection, ParameterSource, Context, _OptTables, Group, Parameter, Option; Functions: iter_params_for_processing, command_path, add_command, command, command, command, get_command, resolve_command; Imports: src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/shell_completion.py; Matching code: from .exceptions import NoSuchCommand\n- src/click/utils.py — Classes: _LazyFile, _KeepOpenFile, _PacifyFlushWrapper; Functions: _posixify, _safecall, make_str, _make_default_short_help, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: # does not start in lowercase. A lowercase word continues the sentence, so\n- src/click/types.py — Classes: ParamTypeInfoDict, ParamType, CompositeParamType, FuncParamTypeInfoDict, FuncParamType, UnprocessedParamType, StringParamType, ChoiceInfoDict; Functions: to_info_dict, __call__, __call__, __call__, get_metavar, get_missing_message, convert, split_envvar_value; Imports: src/click/_compat.py, src/click/utils.py, src/click/core.py, src/click/shell_completion.py; Matching code: from the command line or Python into the correct type.",
+      "retrieved_nodes": [
+        "src/click/testing.py",
+        "src/click/_compat.py",
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "cited_nodes": [
+        "src/click/testing.py",
+        "src/click/_compat.py",
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "entry_nodes": [
+        "src/click/testing.py",
+        "src/click/_compat.py"
+      ],
+      "expanded_nodes": [
+        "src/click/core.py",
+        "src/click/utils.py",
+        "src/click/types.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 26.54130000155419,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-05",
+      "repo": "click",
+      "question": "How does CliRunner capture command output for tests?",
+      "expected_nodes": [
+        "src/click/testing.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/click/testing.py — Classes: CliRunner, _FDCapture, EchoingStdin, BytesIOCopy, StreamMixer, _NamedTextIOWrapper, Result; Functions: output, __init__, __getattr__, _echo, read, read1, readline, readlines; Imports: src/click/types.py, src/click/__init__.py, src/click/_compat.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/core.py; Matching code: from .core import Command\n- src/click/_winconsole.py — Classes: _WindowsConsoleRawIOBase, _WindowsConsoleReader, _WindowsConsoleWriter, ConsoleStream; Functions: __init__, isatty, readable, readinto, writable, _get_error_message, write, __init__; Imports: src/click/_compat.py; Matching code: # on Windows for some reason does not have `Sized` implemented.\n- src/click/core.py — Classes: Command, CommandCollection, ParameterSource, Context, _OptTables, Group, Parameter, Option; Functions: iter_params_for_processing, command_path, add_command, command, command, command, get_command, resolve_command; Imports: src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/shell_completion.py; Matching code: from .exceptions import NoSuchCommand\n- src/click/_compat.py — Classes: _NonClosingTextIOWrapper, _FixupStream, _AtomicFile; Functions: _is_jupyter_kernel_output, _make_text_stream, is_ascii_encoding, get_best_encoding, __init__, __del__, isatty, __init__; Imports: src/click/core.py, src/click/types.py, src/click/_winconsole.py\n- src/click/utils.py — Classes: _LazyFile, _KeepOpenFile, _PacifyFlushWrapper; Functions: _posixify, _safecall, make_str, _make_default_short_help, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: # does not start in lowercase. A lowercase word continues the sentence, so",
+      "retrieved_nodes": [
+        "src/click/testing.py",
+        "src/click/_winconsole.py",
+        "src/click/core.py",
+        "src/click/_compat.py",
+        "src/click/utils.py"
+      ],
+      "cited_nodes": [
+        "src/click/testing.py",
+        "src/click/_winconsole.py",
+        "src/click/core.py",
+        "src/click/_compat.py",
+        "src/click/utils.py"
+      ],
+      "entry_nodes": [
+        "src/click/testing.py",
+        "src/click/_compat.py"
+      ],
+      "expanded_nodes": [
+        "src/click/_winconsole.py",
+        "src/click/core.py",
+        "src/click/utils.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 25.02009999989241,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/click/testing.py",
+          "sim_score": 0.3934406042098999,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/click/_winconsole.py",
+          "sim_score": 0.32767608761787415,
+          "sim_norm": 0.8328476626755572,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.9128476626755572
+        },
+        {
+          "id": "src/click/core.py",
+          "sim_score": 0.30407896637916565,
+          "sim_norm": 0.7728713384573292,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8528713384573292
+        },
+        {
+          "id": "src/click/_compat.py",
+          "sim_score": 0.3308754563331604,
+          "sim_norm": 0.8409794332174187,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.8409794332174187
+        },
+        {
+          "id": "src/click/utils.py",
+          "sim_score": 0.2875359058380127,
+          "sim_norm": 0.7308241771726559,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.8108241771726559
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-06",
+      "repo": "click",
+      "question": "Where is Click's TextWrapper used to wrap help text?",
+      "expected_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/formatting.py"
+      ],
+      "method": "baseline",
+      "answer": "Relevant file details:\n- src/click/_textwrap.py — Classes: TextWrapper; Functions: _wrap_chunks, extra_indent, indent_only; Imports: src/click/_compat.py; Matching code: Mirrors the algorithm of :meth:`textwrap.TextWrapper._wrap_chunks`\n- src/click/utils.py — Classes: _PacifyFlushWrapper, _LazyFile, _KeepOpenFile; Functions: _make_default_short_help, _posixify, _safecall, make_str, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: from functools import update_wrapper\n- src/click/formatting.py — Classes: HelpFormatter; Functions: wrap_text, write_text, measure_table, iter_rows, __init__, write, indent, dedent; Imports: src/click/_base_utils.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: # Can force a width.  This is used by the test system\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/core.py, src/click/decorators.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: Click is a simple Python module inspired by the stdlib optparse to make\n- src/click/decorators.py — Functions: help_option, pass_context, pass_obj, make_pass_decorator, pass_meta_key, command, command, command; Imports: src/click/core.py, src/click/utils.py; Matching code: from functools import update_wrapper",
+      "retrieved_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/utils.py",
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "cited_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/utils.py",
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "entry_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/utils.py",
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "expanded_nodes": [],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 25.870600000416744,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "src/click/formatting.py"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "src/click/formatting.py"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-06",
+      "repo": "click",
+      "question": "Where is Click's TextWrapper used to wrap help text?",
+      "expected_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/formatting.py"
+      ],
+      "method": "graphrag_naive",
+      "answer": "Relevant file details:\n- src/click/_textwrap.py — Classes: TextWrapper; Functions: _wrap_chunks, extra_indent, indent_only; Imports: src/click/_compat.py; Matching code: Mirrors the algorithm of :meth:`textwrap.TextWrapper._wrap_chunks`\n- src/click/utils.py — Classes: _PacifyFlushWrapper, _LazyFile, _KeepOpenFile; Functions: _make_default_short_help, _posixify, _safecall, make_str, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: from functools import update_wrapper\n- src/click/_compat.py — Classes: _NonClosingTextIOWrapper, _FixupStream, _AtomicFile; Functions: _is_compatible_text_stream, _make_text_stream, is_ascii_encoding, _is_binary_reader, _is_binary_writer, _stream_is_misconfigured, _is_compat_stream_attr, _force_correct_text_stream; Imports: src/click/core.py, src/click/types.py, src/click/_winconsole.py; Matching code: return _NonClosingTextIOWrapper(\n- src/click/core.py — Classes: ParameterSource, Context, _OptTables, Command, Group, CommandCollection, Parameter, Option; Functions: format_help_text, _outside_click_stacklevel, to_info_dict, get_help, to_info_dict, get_help_option_names, get_help_option, get_help; Imports: src/click/types.py, src/click/__init__.py, src/click/_base_utils.py, src/click/_utils.py, src/click/formatting.py, src/click/termui.py, src/click/utils.py, src/click/shell_completion.py; Matching code: from .exceptions import NoArgsIsHelpError\n- src/click/types.py — Classes: OptionHelpExtra, ParamTypeInfoDict, ParamType, CompositeParamType, FuncParamTypeInfoDict, FuncParamType, UnprocessedParamType, StringParamType; Functions: to_info_dict, to_info_dict, to_info_dict, to_info_dict, _try_to_convert_date, to_info_dict, str_to_bool, to_info_dict; Imports: src/click/_compat.py, src/click/utils.py, src/click/core.py, src/click/shell_completion.py; Matching code: # The input type parameter of ParamType defaults to Any. TypeVar defaults",
+      "retrieved_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/utils.py",
+        "src/click/_compat.py",
+        "src/click/core.py",
+        "src/click/types.py"
+      ],
+      "cited_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/utils.py",
+        "src/click/_compat.py",
+        "src/click/core.py",
+        "src/click/types.py"
+      ],
+      "entry_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/utils.py"
+      ],
+      "expanded_nodes": [
+        "src/click/_compat.py",
+        "src/click/core.py",
+        "src/click/types.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 29.60460000031162,
+      "metrics": {
+        "recall_at_5": 0.5,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "src/click/formatting.py"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "src/click/formatting.py"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    },
+    {
+      "id": "click-06",
+      "repo": "click",
+      "question": "Where is Click's TextWrapper used to wrap help text?",
+      "expected_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/formatting.py"
+      ],
+      "method": "graphrag_hybrid",
+      "answer": "Relevant file details:\n- src/click/_textwrap.py — Classes: TextWrapper; Functions: _wrap_chunks, extra_indent, indent_only; Imports: src/click/_compat.py; Matching code: Mirrors the algorithm of :meth:`textwrap.TextWrapper._wrap_chunks`\n- src/click/formatting.py — Classes: HelpFormatter; Functions: wrap_text, write_text, measure_table, iter_rows, __init__, write, indent, dedent; Imports: src/click/_base_utils.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: # Can force a width.  This is used by the test system\n- src/click/utils.py — Classes: _PacifyFlushWrapper, _LazyFile, _KeepOpenFile; Functions: _make_default_short_help, _posixify, _safecall, make_str, __init__, __getattr__, __repr__, open; Imports: src/click/core.py, src/click/types.py, src/click/_compat.py, src/click/_textwrap.py; Matching code: from functools import update_wrapper\n- src/click/__init__.py — Functions: __getattr__; Imports: src/click/core.py, src/click/decorators.py, src/click/formatting.py, src/click/shell_completion.py, src/click/termui.py, src/click/types.py, src/click/utils.py; Matching code: Click is a simple Python module inspired by the stdlib optparse to make\n- src/click/decorators.py — Functions: help_option, pass_context, pass_obj, make_pass_decorator, pass_meta_key, command, command, command; Imports: src/click/core.py, src/click/utils.py; Matching code: from functools import update_wrapper",
+      "retrieved_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/formatting.py",
+        "src/click/utils.py",
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "cited_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/formatting.py",
+        "src/click/utils.py",
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "entry_nodes": [
+        "src/click/_textwrap.py",
+        "src/click/utils.py"
+      ],
+      "expanded_nodes": [
+        "src/click/formatting.py",
+        "src/click/__init__.py",
+        "src/click/decorators.py"
+      ],
+      "answer_mode": "fallback",
+      "prompt_tokens": 0,
+      "latency_ms": 23.932599999170634,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "hit_at_5": true,
+        "citation_groundedness": 1.0,
+        "grounded_citations": 5,
+        "citation_count": 5,
+        "hallucinated_paths": []
+      },
+      "ranking": [
+        {
+          "id": "src/click/_textwrap.py",
+          "sim_score": 0.5115351676940918,
+          "sim_norm": 1.0,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 1.0
+        },
+        {
+          "id": "src/click/formatting.py",
+          "sim_score": 0.3521510362625122,
+          "sim_norm": 0.6884199924121455,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.7684199924121454
+        },
+        {
+          "id": "src/click/utils.py",
+          "sim_score": 0.380731463432312,
+          "sim_norm": 0.7442918639369034,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": false,
+          "final_score": 0.7442918639369034
+        },
+        {
+          "id": "src/click/__init__.py",
+          "sim_score": 0.317621111869812,
+          "sim_norm": 0.620917449921558,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.7009174499215579
+        },
+        {
+          "id": "src/click/decorators.py",
+          "sim_score": 0.306569904088974,
+          "sim_norm": 0.5993134459766193,
+          "hub_penalty": 0.0,
+          "is_1hop_neighbor": true,
+          "final_score": 0.6793134459766192
+        }
+      ],
+      "comparison": {
+        "naive_dropped_expected_vs_baseline": [
+          "src/click/formatting.py"
+        ],
+        "naive_added_expected_vs_baseline": [],
+        "hybrid_recovered_expected_vs_naive": [
+          "src/click/formatting.py"
+        ],
+        "hybrid_dropped_expected_vs_naive": []
+      }
+    }
+  ]
+}

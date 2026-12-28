@@ -47,6 +47,25 @@ export interface RepoGraphData {
   summary_stats: SummaryStats;
 }
 
+export interface AskRepoRequest {
+  repo_url?: string | null;
+  graph_data?: Pick<RepoGraphData, "nodes" | "edges"> | null;
+  question: string;
+  mode?: "graphrag" | "baseline";
+}
+
+export interface AskRepoResponse {
+  answer: string;
+  cited_nodes: string[];
+  retrieved_nodes: string[];
+  entry_nodes: string[];
+  expanded_nodes: string[];
+  prompt_tokens: number;
+  latency_ms: number;
+  mode: "llm" | "fallback";
+  retrieval_mode: "graphrag" | "baseline";
+}
+
 export interface DemoRepo {
   name: string;
   repo_url: string;

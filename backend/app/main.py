@@ -10,9 +10,11 @@ import os
 import stat
 import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 from urllib.parse import urlparse
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,6 +24,7 @@ from dotenv import load_dotenv
 from .ast_parser import ASTParser
 from .git_miner import GitMiner
 from .graph_builder import GraphBuilder
+from .qa import RepoQAEngine
 from .pr_summary.webhook_router import router as pr_summary_router
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
@@ -110,7 +113,37 @@ class GenerateTourRequest(BaseModel):
     graph_data: dict[str, Any]
 
 
+class AskRepoRequest(BaseModel):
+    repo_url: str | None = None
+    graph_data: dict[str, Any] | None = None
+    question: str
+    mode: Literal["graphrag", "baseline"] = "graphrag"
+
+
+class AskRepoResponse(BaseModel):
+    answer: str
+    cited_nodes: list[str]
+    retrieved_nodes: list[str]
+    entry_nodes: list[str]
+    expanded_nodes: list[str]
+    prompt_tokens: int
+    latency_ms: float
+    mode: Literal["llm", "fallback"]
+    retrieval_mode: Literal["graphrag", "baseline"]
+
+
 ai_copilot = AICopilot()
+_demo_qa_lock = Lock()
+
+
+@lru_cache(maxsize=3)
+def _cached_qa_engine(path: Path, modified_ns: int) -> tuple[dict, RepoQAEngine]:
+    """Load and index a demo once per cache-file revision."""
+    with path.open("r", encoding="utf-8") as cache_file:
+        graph = json.load(cache_file)
+    engine = RepoQAEngine()
+    engine.retriever.build_index(graph)
+    return graph, engine
 
 
 def _cached_demo_path(repo_url: str) -> Path | None:
@@ -161,6 +194,51 @@ def demos() -> list[dict[str, str]]:
         for demo in DEMO_REPOSITORIES
         if (CACHE_DIR / demo["cache_file"]).is_file()
     ]
+
+
+@app.post("/api/ask-repo", response_model=AskRepoResponse)
+def ask_repo(request: AskRepoRequest) -> dict[str, Any]:
+    """Answer using a supplied graph or one of the cached demo graphs."""
+    started = time.perf_counter()
+    if not request.question.strip():
+        raise HTTPException(status_code=422, detail="Question must not be blank")
+
+    graph = request.graph_data
+    if graph is None:
+        if not request.repo_url:
+            raise HTTPException(status_code=400, detail="Provide graph_data or a cached repo_url")
+        try:
+            path = _cached_demo_path(request.repo_url)
+        except ValueError:
+            path = None
+        if path is None:
+            raise HTTPException(status_code=404, detail="No cached graph for this repository")
+        try:
+            with _demo_qa_lock:
+                graph, engine = _cached_qa_engine(path, path.stat().st_mtime_ns)
+        except (OSError, json.JSONDecodeError) as exc:
+            raise HTTPException(status_code=503, detail="Cached graph unavailable") from exc
+    else:
+        nodes = graph.get("nodes")
+        edges = graph.get("edges", [])
+        if not isinstance(nodes, list) or any(
+            not isinstance(node, dict) or not isinstance(node.get("id"), str) for node in nodes
+        ):
+            raise HTTPException(status_code=422, detail="graph_data.nodes must contain nodes with string IDs")
+        if not isinstance(edges, list) or any(
+            not isinstance(edge, dict)
+            or not isinstance(edge.get("source"), str)
+            or not isinstance(edge.get("target"), str)
+            or not isinstance(edge.get("types", []), list)
+            or any(not isinstance(kind, str) for kind in edge.get("types", []))
+            or not isinstance(edge.get("type", ""), str)
+            for edge in edges
+        ):
+            raise HTTPException(status_code=422, detail="graph_data.edges must contain valid edge records")
+        engine = RepoQAEngine()
+
+    result = engine.answer(request.question, graph, mode=request.mode)
+    return {**result, "latency_ms": (time.perf_counter() - started) * 1000, "retrieval_mode": request.mode}
 
 
 @app.post("/api/analyze")
