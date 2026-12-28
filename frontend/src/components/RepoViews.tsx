@@ -8,7 +8,7 @@ export type RepoView = "graph" | "treemap" | "matrix" | "tree";
 const views = [
   { id: "graph", label: "Graph", description: "Dependency links", icon: Network },
   { id: "treemap", label: "Treemap", description: "Files sized by code, colored by risk", icon: PanelsTopLeft },
-  { id: "matrix", label: "Matrix", description: "File coupling grid", icon: Grid2X2 },
+  { id: "matrix", label: "Matrix", description: "Coupling & cycle grid", icon: Grid2X2 },
   { id: "tree", label: "Tree", description: "Folder hierarchy", icon: Workflow },
 ] as const;
 
@@ -22,7 +22,6 @@ export function ViewSwitcher({ view, onChange }: { view: RepoView; onChange: (vi
           </button>
         ))}
       </div>
-      <span className="view-switcher__description">{views.find((item) => item.id === view)?.description}</span>
     </nav>
   );
 }

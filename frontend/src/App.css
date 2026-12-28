@@ -101,6 +101,14 @@
 
 .workspace { position: relative; display: grid; flex: 1; min-height: 0; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 81px; }
 .canvas-wrap { position: relative; min-width: 0; min-height: 0; overflow: hidden; background-image: radial-gradient(rgba(71, 85, 105, .15) .6px, transparent .6px); background-size: 24px 24px; }
+.canvas-wrap:fullscreen, .canvas-wrap--fullscreen-fallback { width: 100%; height: 100%; background-color: #080d18; }
+.canvas-wrap--fullscreen-fallback { position: fixed; inset: 0; z-index: 50; width: 100vw; height: 100dvh; }
+.canvas-fullscreen-toggle, .canvas-fit-toggle { position: absolute; right: 15px; bottom: 15px; z-index: 8; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(148,163,184,.2); border-radius: 9px; color: #a5f3fc; background: #0c1423; box-shadow: 0 8px 20px rgba(0,0,0,.25); cursor: pointer; }
+.canvas-fit-toggle { right: 57px; }
+.canvas-fullscreen-toggle:hover, .canvas-fit-toggle:hover { background: #17243a; }
+.canvas-fullscreen-toggle:focus-visible, .canvas-fit-toggle:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.graph-layer .react-flow__controls { right: 46px; }
+.canvas-stage > .inspector { top: 0; bottom: 0; padding-bottom: 50px; }
 .canvas-wrap .react-flow { background: transparent; }
 .react-flow__pane { cursor: grab; }
 .react-flow__pane:active { cursor: grabbing; }
@@ -109,11 +117,12 @@
 .react-flow__controls-button:hover { background: #17243a !important; }
 .react-flow__controls-button svg { fill: #94a3b8 !important; }
 .react-flow__attribution { display: none; }
-.canvas-meta { position: absolute; top: 18px; left: 22px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid rgba(100,116,139,.14); border-radius: 7px; color: #94a3b8; background: rgba(12,20,35,.85); backdrop-filter: blur(8px); font-size: 9px; letter-spacing: .06em; font-weight: 750; pointer-events: none; }
+.canvas-top-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 7px 12px; border-bottom: 1px solid var(--line); background: #0c1423; }
+.canvas-meta { display: flex; align-items: center; gap: 8px; min-width: 0; color: #94a3b8; font-size: 9px; letter-spacing: .06em; font-weight: 750; }
 .canvas-meta span { display: flex; align-items: center; gap: 5px; }
 .canvas-meta svg { color: #4dd0e1; }
 .canvas-meta > i { width: 1px; height: 12px; background: #344256; }
-.canvas-meta__repo { margin-left: 10px; color: #64748b; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.canvas-meta .canvas-meta__repo { display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8291a7; font-weight: 500; text-transform: none; letter-spacing: 0; }
 
 .hotspot-sidebar { position: relative; z-index: 2; display: flex; height: 100%; min-height: 0; flex-direction: column; grid-row: 1; width: 248px; overflow: hidden; padding: 23px 14px 16px; border-right: 1px solid var(--line); background: #0b1120; transition: width .2s, padding .2s; }
 .hotspot-sidebar--collapsed { width: 43px; padding: 15px 6px; }
@@ -195,7 +204,7 @@
 .canvas-empty-snapshot { position: absolute; top: 50%; left: 50%; color: #74839a; font-size: 12px; transform: translate(-50%,-50%); pointer-events: none; }
 
 .workspace { position: relative; }
-.ask-repo { position: absolute; top: 18px; bottom: 0; right: 20px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; pointer-events: none; }
+.ask-repo { position: absolute; top: 9px; bottom: 0; right: 20px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; pointer-events: none; }
 .ask-repo > * { pointer-events: auto; }
 .ask-repo__toggle, .ask-repo__form button { display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid rgba(34,211,238,.3); border-radius: 8px; color: #a5f3fc; background: #102636; font-size: 11px; font-weight: 700; cursor: pointer; }
 .ask-repo__toggle { padding: 8px 11px; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
@@ -309,13 +318,13 @@
   .timebar { grid-template-columns: 135px 35px minmax(100px,1fr) minmax(140px,250px) 42px; gap: 10px; padding-inline: 14px; }
 }
 @media (max-width: 680px) {
-  .ask-repo { top: 48px; right: 10px; }
+  .ask-repo { right: 10px; }
   .topbar { grid-template-columns: minmax(0,1fr) 14rem; gap: 8px; padding: 10px 12px; }
   .topbar__brand { grid-column: 1; grid-row: 1; }.topbar__center { grid-column: 1 / -1; grid-row: 2; }.canvas-search { grid-column: 2; grid-row: 1; }
   .topbar { min-height: 132px; }.repo-form { height: 38px; }.demo-pills { overflow: auto; }
   .workspace { grid-template-rows: minmax(0,1fr) 104px; }
   .hotspot-sidebar { width: 43px; padding: 15px 6px; }.hotspot-sidebar:not(.hotspot-sidebar--collapsed) { position: absolute; top: 0; bottom: 104px; left: 0; z-index: 5; width: min(248px, 78vw); }
-  .sidebar-toggle { right: -12px; }.canvas-meta { top: 10px; left: 10px; gap: 6px; padding: 6px; font-size: 7px; }.canvas-meta__repo { display: none; }
+  .sidebar-toggle { right: -12px; }.canvas-meta { gap: 6px; font-size: 8px; }.canvas-meta .canvas-meta__repo { display: none; }
   .timebar { grid-template-columns: 32px 34px minmax(60px,1fr); grid-template-rows: auto auto; gap: 7px 9px; padding: 9px 12px; }
   .timebar__brand { grid-row: 1 / 3; }.timebar__brand > div:last-child { display: none; }.timebar__icon { width: 30px; height: 30px; }
   .timebar__play { grid-row: 1 / 3; }.timebar__slider-wrap { grid-column: 3; grid-row: 1; }.timebar__commit { grid-column: 3; grid-row: 2; padding-left: 0; border-left: 0; }.timebar__commit-line { gap: 6px; }.timebar__commit p { margin-top: 3px; }.timebar__step { display: none; }

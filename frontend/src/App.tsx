@@ -15,7 +15,7 @@ import {
   type OnEdgesChange,
   type OnNodesChange,
 } from "@xyflow/react";
-import { AlertCircle, Boxes, Download, FileCode2, GitCommitHorizontal, LoaderCircle, MessageSquareText, MousePointer2, Send, X } from "lucide-react";
+import { AlertCircle, Boxes, Download, FileCode2, GitCommitHorizontal, LoaderCircle, Maximize2, Minimize2, MessageSquareText, MousePointer2, Scan, Send, X } from "lucide-react";
 import { analyzeRepo, askRepo, fetchDemos } from "./api/client";
 import FileNode, { type FileNodeData } from "./components/FileNode";
 import HotspotSidebar from "./components/HotspotSidebar";
@@ -56,11 +56,68 @@ function Workspace() {
   const [layoutVersion, setLayoutVersion] = useState(0);
   const [showTemporal, setShowTemporal] = useState(false);
   const [view, setView] = useState<RepoView>("graph");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenFallback, setFullscreenFallback] = useState(false);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const [healthReportOpen, setHealthReportOpen] = useState(false);
   const [guidedTourOpen, setGuidedTourOpen] = useState(false);
   const [guidedTourStep, setGuidedTourStep] = useState<TourStep | null>(null);
   const initialLoadStarted = useRef(false);
   const flow = useReactFlow();
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const active = document.fullscreenElement === canvasRef.current;
+      setIsFullscreen(active);
+      if (active) setFullscreenFallback(false);
+    };
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  useEffect(() => {
+    if (!fullscreenFallback) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setFullscreenFallback(false);
+        setIsFullscreen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [fullscreenFallback]);
+
+  useEffect(() => {
+    if (view !== "graph") return;
+    const timer = window.setTimeout(() => {
+      void flow.fitView({ padding: 0.24, maxZoom: 1.1, duration: 550 });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [isFullscreen, view, flow]);
+
+  async function toggleFullscreen() {
+    const container = canvasRef.current;
+    if (!container) return;
+    if (document.fullscreenElement === container) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (fullscreenFallback) {
+      setFullscreenFallback(false);
+      setIsFullscreen(false);
+      return;
+    }
+    if (container.requestFullscreen && document.fullscreenEnabled) {
+      try {
+        await container.requestFullscreen();
+        return;
+      } catch {
+        // Browsers can deny native fullscreen in embedded contexts.
+      }
+    }
+    setFullscreenFallback(true);
+    setIsFullscreen(true);
+  }
 
   useEffect(() => () => { askController.current?.abort(); }, []);
 
@@ -309,24 +366,26 @@ function Workspace() {
           centerOnNode(id);
         }} />
 
-        <div className="canvas-wrap">
-          {graph && <ViewSwitcher view={view} onChange={setView} />}
-          <div className="canvas-stage">
-          {graph && view === "graph" && (
-            <div className="canvas-meta">
-              <span><Boxes size={14} /> {graph.summary_stats.file_count} FILES</span>
-              <i />
-              <span><GitCommitHorizontal size={14} /> {graph.summary_stats.snapshot_count} SNAPSHOTS</span>
-              <button className="health-pill" type="button" onClick={() => setHealthReportOpen(true)}>Health: {graph.summary_stats.health_score ?? "—"}/100</button>
-              <span className="canvas-meta__repo">{repoUrl.replace(/^https?:\/\//, "")}</span>
-            </div>
-          )}
-
+        <div ref={canvasRef} className={`canvas-wrap${fullscreenFallback ? " canvas-wrap--fullscreen-fallback" : ""}`}>
           {graph && (
-            <div className="ask-repo">
+            <div className="canvas-top-strip">
+              <div className="canvas-meta">
+                <span><Boxes size={14} /> {graph.summary_stats.file_count} FILES</span>
+                <i />
+                <span><GitCommitHorizontal size={14} /> {graph.summary_stats.snapshot_count} SNAPSHOTS</span>
+                <button className="health-pill" type="button" onClick={() => setHealthReportOpen(true)}>Health: {graph.summary_stats.health_score ?? "—"}/100</button>
+                <span className="canvas-meta__repo" title={repoUrl}>{repoUrl.replace(/^https?:\/\//, "")}</span>
+              </div>
+              <ViewSwitcher view={view} onChange={setView} />
               <button className="ask-repo__toggle" type="button" aria-expanded={askOpen} aria-controls="ask-repo-panel" onClick={() => setAskOpen(!askOpen)}>
                 <MessageSquareText size={15} /> Ask Repo
               </button>
+            </div>
+          )}
+          <div className="canvas-stage">
+
+          {graph && (
+            <div className="ask-repo">
               {askOpen && (
                 <section id="ask-repo-panel" className="ask-repo__panel flex max-h-[calc(100%-24px)] flex-col overflow-hidden" aria-label="Ask Repo" onKeyDown={(event) => { if (event.key === "Escape") setAskOpen(false); }}>
                   <header className="ask-repo__header shrink-0">
@@ -413,6 +472,21 @@ function Workspace() {
             <div className="canvas-empty-snapshot">No tracked files existed at this snapshot.</div>
           )}
           {graph && healthReportOpen && <div className="health-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setHealthReportOpen(false); }}><section className="health-modal" role="dialog" aria-modal="true" aria-labelledby="health-modal-title"><header><div><span>REPOSITORY HEALTH</span><h2 id="health-modal-title">Architecture report</h2></div><button type="button" aria-label="Close report" onClick={() => setHealthReportOpen(false)}><X size={17} /></button></header><div className="health-modal__score"><strong>{graph.summary_stats.health_score ?? "—"}<small>/100</small></strong><span>Repository health score</span></div><section><h3>Circular dependencies <small>{graph.summary_stats.circular_dependencies?.length ?? 0}</small></h3>{graph.summary_stats.circular_dependencies?.length ? <ul>{graph.summary_stats.circular_dependencies.map((cycle, index) => <li key={`${index}-${cycle.join("-")}`}>{cycle.join(" → ")} → {cycle[0]}</li>)}</ul> : <p>No circular dependencies detected.</p>}</section><section><h3>Bus-factor warnings <small>{graph.summary_stats.bus_factor_files?.length ?? 0}</small></h3>{graph.summary_stats.bus_factor_files?.length ? <ul>{graph.summary_stats.bus_factor_files.map((file) => <li key={file}><strong>{file}</strong><span>Single-author contribution concentration</span></li>)}</ul> : <p>No single-author warnings detected.</p>}</section><button className="health-modal__download" type="button" onClick={downloadArchitectureReport}><Download size={15} />Download ARCHITECTURE.md</button></section></div>}
+          {graph && view === "graph" && selectedId && <button className="canvas-fit-toggle" type="button" title="Fit graph to view" aria-label="Fit graph to view" onClick={() => void flow.fitView({ padding: 0.24, maxZoom: 1.1, duration: 550 })}><Scan size={17} /></button>}
+          {graph && <button className="canvas-fullscreen-toggle" type="button" title={isFullscreen ? "Exit full screen" : "Enter full screen"} aria-label={isFullscreen ? "Exit full screen" : "Enter full screen"} onClick={() => void toggleFullscreen()}>
+            {isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
+          </button>}
+          <InspectorDrawer
+            node={graph?.nodes.find((node) => node.id === selectedId) ?? null}
+            nodes={graph?.nodes ?? []}
+            edges={graph?.edges ?? []}
+            onClose={() => { setSelectedId(null); setFocusMode(null); }}
+            onSelectFile={(id) => {
+              setSelectedId(id);
+              setFocusMode("selection");
+              centerOnNode(id);
+            }}
+          />
           </div>
         </div>
 
@@ -424,17 +498,6 @@ function Workspace() {
           onPlayingChange={setPlaying}
         />
         {guidedTourOpen && graph && <GuidedTourOverlay graph={graph} onStepChange={handleTourStepChange} onExit={() => { setGuidedTourOpen(false); setGuidedTourStep(null); }} />}
-        <InspectorDrawer
-          node={graph?.nodes.find((node) => node.id === selectedId) ?? null}
-          nodes={graph?.nodes ?? []}
-          edges={graph?.edges ?? []}
-          onClose={() => { setSelectedId(null); setFocusMode(null); }}
-          onSelectFile={(id) => {
-            setSelectedId(id);
-            setFocusMode("selection");
-            centerOnNode(id);
-          }}
-        />
       </main>
     </div>
   );
@@ -474,7 +537,7 @@ function Canvas({ nodes, edges, layoutVersion, onNodesChange, onEdgesChange, sho
       defaultEdgeOptions={{ interactionWidth: 18 }}
     >
       <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#273449" />
-      <Controls position="bottom-right" showInteractive={false} />
+      <Controls position="bottom-right" showFitView showInteractive={false} />
       <MiniMap position="bottom-left" pannable zoomable nodeColor={(node) => node.id === "" ? "#22d3ee" : "#3b6277"} maskColor="rgba(5, 10, 18, 0.72)" />
       <div className="temporal-toggle">
         <label><input type="checkbox" checked={showTemporal} onChange={(event) => onShowTemporalChange(event.target.checked)} />Temporal coupling</label>

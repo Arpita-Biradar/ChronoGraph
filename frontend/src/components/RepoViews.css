@@ -4,23 +4,16 @@
 .graph-layer--hidden { visibility: hidden; pointer-events: none; }
 
 .view-switcher {
-  position: relative;
-  z-index: 5;
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 16px;
-  min-height: 48px;
-  padding: 6px 16px;
-  border-bottom: 1px solid var(--line);
-  background: #0c1423;
 }
-.view-switcher__buttons { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: #080f1c; }
+.view-switcher__buttons { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #080f1c; }
 .view-switcher button {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: 4px;
+  padding: 4px 8px;
   border: 1px solid transparent;
   border-radius: 6px;
   color: #94a3b8;
@@ -30,10 +23,9 @@
 }
 .view-switcher button:hover { color: #e2e8f0; background: #142237; }
 .view-switcher button[aria-pressed="true"] { border-color: #1d6476; color: #a5f3fc; background: #123343; }
-.view-switcher__description { color: #8291a7; font-size: 11px; }
 .view-switcher button:focus-visible, .repo-view button:focus-visible, .file-tree summary:focus-visible { outline: 2px solid #67e8f9; outline-offset: 1px; }
 
-.repo-view { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; overflow: auto; padding: 62px 20px 20px; }
+.repo-view { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; overflow: auto; padding: 16px 20px 20px; }
 .repo-view__empty { color: #94a3b8; font-size: 13px; }
 .repo-view__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #94a3b8; font-size: 11px; }
 .repo-view__legend > span:first-child { margin-right: 8px; color: #cbd5e1; font-weight: 650; }
@@ -94,8 +86,6 @@
 .file-tree button:hover, .file-tree button[aria-pressed="true"], .file-tree summary:hover { background: #142b3b; color: #a5f3fc; }
 
 @media (max-width: 680px) {
-  .view-switcher { padding-inline: 6px; }
-  .view-switcher button { padding: 6px; font-size: 11px; }
-  .view-switcher__description { display: none; }
+  .view-switcher button { padding: 4px 6px; font-size: 11px; }
   .repo-view { padding-inline: 10px; }
 }
