@@ -136,9 +136,9 @@ ai_copilot = AICopilot()
 _demo_qa_lock = Lock()
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=1)
 def _cached_qa_engine(path: Path, modified_ns: int) -> tuple[dict, RepoQAEngine]:
-    """Load and index a demo once per cache-file revision."""
+    """Retain only the most recently requested demo index and graph."""
     with path.open("r", encoding="utf-8") as cache_file:
         graph = json.load(cache_file)
     engine = RepoQAEngine()
@@ -243,6 +243,14 @@ def ask_repo(request: AskRepoRequest) -> dict[str, Any]:
 
 @app.post("/api/analyze")
 def analyze(request: AnalyzeRequest) -> dict:
+    """Analyze a repository and collect temporary objects after processing."""
+    try:
+        return _analyze_repository(request)
+    finally:
+        gc.collect()
+
+
+def _analyze_repository(request: AnalyzeRequest) -> dict:
     """Clone and analyze a repository, always removing its temporary checkout."""
     cached_path = _cached_demo_path(request.repo_url)
     if cached_path is not None:

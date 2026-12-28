@@ -23,7 +23,7 @@ class GraphQATests(unittest.TestCase):
                 {"source": "retry.py", "target": "other.py", "type": "other"},
             ],
         }
-        self.retriever = GraphRAGRetriever(use_embeddings=False)
+        self.retriever = GraphRAGRetriever()
         self.retriever.build_index(self.graph)
 
     def test_baseline_and_bidirectional_expansion(self) -> None:

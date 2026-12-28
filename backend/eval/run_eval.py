@@ -4,14 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
 from time import perf_counter
 
-# Small graph batches are often faster with fewer CPU threads.
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("MKL_NUM_THREADS", "1")
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
@@ -82,9 +78,9 @@ def load_data() -> tuple[list[dict], dict[str, dict]]:
     return dataset, graphs
 
 
-def run(use_embeddings: bool = True, use_llm: bool = True) -> dict:
+def run(use_llm: bool = True) -> dict:
     dataset, graphs = load_data()
-    retriever = GraphRAGRetriever(use_embeddings=use_embeddings)
+    retriever = GraphRAGRetriever()
     engine = RepoQAEngine(retriever)
     hybrid_retriever = HybridRetriever(retriever)
     hybrid_engine = RepoQAEngine(hybrid_retriever)
@@ -96,7 +92,7 @@ def run(use_embeddings: bool = True, use_llm: bool = True) -> dict:
     for repo, graph in graphs.items():
         # Index once per repository, outside the per-query latency measurement.
         retriever.build_index(graph)
-        indexes[repo] = "faiss" if retriever._index is not None else "tfidf"
+        indexes[repo] = "tfidf"
         for item in (entry for entry in dataset if entry["repo"] == repo):
             question_rows = []
             for method in METHODS:
@@ -150,10 +146,10 @@ def print_summary(summary: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tfidf", action="store_true", help="Force keyword retrieval")
+    parser.add_argument("--tfidf", action="store_true", help="Accepted for compatibility; TF-IDF is always used")
     parser.add_argument("--offline", action="store_true", help="Disable OpenAI answers")
     args = parser.parse_args()
-    result = run(use_embeddings=not args.tfidf, use_llm=not args.offline)
+    result = run(use_llm=not args.offline)
     (EVAL_DIR / "results.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print_summary(result["summary"])
     print("Expected-file changes (counts across questions):", result["comparison_totals"])

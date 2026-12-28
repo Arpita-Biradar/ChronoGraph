@@ -10,7 +10,7 @@ from app.qa import GraphRAGRetriever, RepoQAEngine
 
 
 def offline_engine() -> RepoQAEngine:
-    engine = RepoQAEngine(GraphRAGRetriever(use_embeddings=False))
+    engine = RepoQAEngine(GraphRAGRetriever())
     engine.client = None
     return engine
 

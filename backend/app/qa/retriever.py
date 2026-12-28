@@ -1,10 +1,9 @@
-"""Semantic or TF-IDF retrieval with one-hop repository graph expansion."""
+"""TF-IDF retrieval with one-hop repository graph expansion."""
 
 from __future__ import annotations
 
 from collections import Counter
 import math
-from pathlib import Path
 import re
 
 import networkx as nx
@@ -31,19 +30,14 @@ def _document(node: dict) -> str:
 class GraphRAGRetriever:
     """Index nodes in memory and optionally expand results through graph edges."""
 
-    MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-
-    def __init__(self, use_embeddings: bool = True) -> None:
-        self.use_embeddings = use_embeddings
-        self._model = None
-        self._index = None
+    def __init__(self) -> None:
         self._nodes: list[dict] = []
         self._idf: dict[str, float] = {}
         self._vectors: list[dict[str, float]] = []
         self._graph_data: dict | None = None
 
     def build_index(self, graph_data: dict) -> None:
-        """Replace the index. Missing local model files use dependency-free TF-IDF."""
+        """Replace the in-memory, pure-Python TF-IDF index."""
         self._graph_data = graph_data
         self._nodes = []
         seen = set()
@@ -51,30 +45,10 @@ class GraphRAGRetriever:
             if isinstance(node, dict) and isinstance(node.get("id"), str) and node["id"] not in seen:
                 self._nodes.append(node)
                 seen.add(node["id"])
-        self._index = None
-        documents = [_document(node) for node in self._nodes]
-        counts = [Counter(_tokens(doc)) for doc in documents]
+        counts = [Counter(_tokens(_document(node))) for node in self._nodes]
         frequency = Counter(term for count in counts for term in count)
         self._idf = {term: math.log((1 + len(counts)) / (1 + freq)) + 1 for term, freq in frequency.items()}
         self._vectors = [self._tfidf(count) for count in counts]
-        if not documents or not self.use_embeddings:
-            return
-        try:
-            import faiss
-            import numpy as np
-            from sentence_transformers import SentenceTransformer
-
-            # Avoid network access and startup stalls when the model is unavailable.
-            local_model = Path(__file__).resolve().parents[2] / ".venv" / "models" / "all-MiniLM-L6-v2"
-            model_name = str(local_model) if local_model.is_dir() else self.MODEL
-            model = self._model or SentenceTransformer(model_name, local_files_only=True)
-            embeddings = np.ascontiguousarray(model.encode(documents, normalize_embeddings=True), dtype="float32")
-            index = faiss.IndexFlatIP(embeddings.shape[1])
-            index.add(embeddings)
-            self._model, self._index = model, index
-        except Exception:
-            # Missing wheels, unavailable weights or runtime failures leave TF-IDF usable.
-            self._model, self._index = None, None
 
     def _tfidf(self, counts: Counter) -> dict[str, float]:
         weights = {term: (1 + math.log(count)) * self._idf[term] for term, count in counts.items() if term in self._idf}
@@ -85,18 +59,9 @@ class GraphRAGRetriever:
         return [node for node, _ in self._rank_scored(query, top_k)]
 
     def _rank_scored(self, query: str, top_k: int) -> list[tuple[dict, float]]:
-        """Return raw cosine scores from either retrieval backend."""
+        """Return positive TF-IDF cosine scores."""
         if top_k <= 0 or not self._nodes or not query.strip():
             return []
-        if self._index is not None:
-            try:
-                import numpy as np
-
-                vector = np.ascontiguousarray(self._model.encode([query], normalize_embeddings=True), dtype="float32")
-                scores, indices = self._index.search(vector, min(top_k, len(self._nodes)))
-                return [(self._nodes[int(i)], float(score)) for i, score in zip(indices[0], scores[0]) if i >= 0]
-            except Exception:
-                self._index, self._model = None, None
         query_vector = self._tfidf(Counter(_tokens(query)))
         scores = [sum(weight * vector.get(term, 0) for term, weight in query_vector.items()) for vector in self._vectors]
         ranked = sorted(range(len(scores)), key=lambda i: (-scores[i], self._nodes[i]["id"]))
